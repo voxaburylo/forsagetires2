@@ -30,7 +30,7 @@ button:active{transform:translateY(1px)}
 button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .world{position:relative;min-height:320px}
 .world canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
-.hint{position:absolute;left:16px;bottom:12px;color:var(--mute);font-size:13px;pointer-events:none;transition:opacity .6s}
+.hint{position:absolute;left:16px;bottom:12px;color:var(--ink);font-size:13px;pointer-events:none;background:rgba(21,17,13,.7);padding:4px 10px;border-radius:10px}
 .side{background:var(--panel);border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .who h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}
@@ -40,7 +40,8 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .bar{height:8px;border-radius:4px;background:#2b241c;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;transition:width .2s linear}
 .m span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.fig{position:relative;flex:1 1 240px;min-height:230px}
+.fig{position:relative;flex:1 1 300px;min-height:300px}
+.now{margin:0;font-size:15px;font-weight:600}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .legend{font-size:13px;color:var(--mute);margin:0}
 .legend em{font-style:normal;font-weight:600}
@@ -56,7 +57,7 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
 .world{height:min(100vw,64svh)}
 .side{border-left:0;border-top:1px solid var(--line);overflow:visible}
-.fig{flex:none;height:330px}
+.fig{flex:none;height:400px}
 .btns{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.bar i,.hint{transition:none}}
@@ -69,16 +70,17 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span></div>
 <div class="btns"><button id="bSpeed" type="button" aria-label="Скорость">×¼</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
 </header>
-<div class="world" id="world"><canvas id="cv"></canvas><div class="hint" id="hint">Нажми на клетку — увидишь её мозг</div></div>
+<div class="world" id="world"><canvas id="cv"></canvas><div class="hint" id="hint">Нажми на клетку — приблизить и увидеть её мозг</div></div>
 <aside class="side">
 <div class="who"><h2><span class="dot" id="wDot"></span><span id="wName">Клетка</span></h2><p id="wInfo"></p></div>
+<p class="now" id="wNow"></p>
 <div class="meters">
 <div class="m"><span>Еда</span><div class="bar"><i id="mF" style="background:var(--food)"></i></div><span id="vF"></span></div>
 <div class="m"><span>Вода</span><div class="bar"><i id="mW" style="background:var(--water)"></i></div><span id="vW"></span></div>
 <div class="m"><span>Тепло</span><div class="bar"><i id="mT" style="background:var(--heat)"></i></div><span id="vT"></span></div>
 </div>
 <div class="fig"><canvas id="brain"></canvas></div>
-<p class="legend"><em style="color:var(--pos)">Синие</em> связи усиливают сигнал, <em style="color:var(--neg)">красные</em> гасят. Толще — сильнее. Яркий нейрон — сейчас активен.</p>
+<p class="legend">Бегущие точки — сигнал идёт от чувств (слева) к действиям (справа). <em style="color:var(--pos)">Синие</em> связи усиливают, <em style="color:var(--neg)">красные</em> гасят. <em style="color:#fff">Белая вспышка</em> — связь только что изменилась: клетка учится на своём опыте. «↔» — цель слева или справа.</p>
 <div><div class="sl"><span>Сколько в среднем живут</span><b id="sLife">—</b></div><div class="spark"><canvas id="spark"></canvas></div></div>
 <div class="set">
 <label for="rFood">Еды в мире</label><input type="range" id="rFood" min="30" max="160" step="5">
@@ -92,9 +94,11 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 const $=id=>document.getElementById(id);
 const C=500,R=480,NI=10,NH=6,NO=2,MAXP=100,MINP=30,SEE=300;
 let foodN=90,coldK=1,mutS=.35;
-const IN_L=['еда: куда','еда: рядом','вода: куда','вода: рядом','тепло: куда','тепло: сила','голод','жажда','холод','константа'];
+const IN_L=['еда ↔','еда близко','вода ↔','вода близко','тепло ↔','тепло близко','голод','жажда','холод','всегда 1'];
+const CAT=['--food','--food','--water','--water','--heat','--heat','--food','--water','--heat','--mute'];
+let LR=.06;
 const OUT_L=['поворот','скорость'];
-const KEY='cells-evo-v2';
+const KEY='cells-evo-v3';
 const rnd=Math.random;
 const gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -114,16 +118,33 @@ function spawn(){
   S.cells.push(makeCell(br,C+Math.cos(a)*r,C+Math.sin(a)*r,gen,hue));
 }
 function reset(){S=fresh();for(let i=0;i<40;i++)spawn();for(let i=0;i<foodN;i++)addFood();sel=null;follow=true}
-function addFood(){const r=270+rnd()*190,a=rnd()*6.283;S.food.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r})}
-const ponds=()=>[0,1,2].map(k=>{const a=k*2.094+S.t*.00015;return{x:C+Math.cos(a)*230,y:C+Math.sin(a)*230,r:58}});
+function addFood(){const r=270+rnd()*190,a=rnd()*6.283;S.food.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,s:rnd()*6.283})}
+const ponds=()=>[0,1,2].map(k=>{const a=k*2.094+S.t*.00015;return{x:C+Math.cos(a)*230,y:C+Math.sin(a)*230,r:58,k}});
 const temp=(x,y)=>{const d=Math.hypot(x-C,y-C);return Math.exp(-((d/230)**2))};
 const relAng=(c,tx,ty)=>{let d=Math.atan2(ty-c.y,tx-c.x)-c.a;d=Math.atan2(Math.sin(d),Math.cos(d));return d/Math.PI};
 
 function think(c,inp){
   const h=c.act.h,o=c.act.o,b=c.b;
+  if(!c.e2){c.e2=new Array(NO*NH).fill(0);c.fl=new Array(NO*NH).fill(0);c.rb=0;c.learn=0}
   for(let j=0;j<NH;j++){let s=0;for(let i=0;i<NI;i++)s+=b.w1[j*NI+i]*inp[i];h[j]=Math.tanh(s)}
-  for(let k=0;k<NO;k++){let s=b.b2[k];for(let j=0;j<NH;j++)s+=b.w2[k*NH+j]*h[j];o[k]=Math.tanh(s)}
+  for(let k=0;k<NO;k++){
+    let s=b.b2[k];for(let j=0;j<NH;j++)s+=b.w2[k*NH+j]*h[j];
+    const xi=LR?gauss()*.12:0;o[k]=Math.tanh(s+xi);
+    for(let j=0;j<NH;j++){const q=k*NH+j;c.e2[q]=.96*c.e2[q]+xi*h[j]}
+  }
   c.act.i=inp;return o;
+}
+// lifetime learning: links that were active just before things got better grow stronger
+function learn(c){
+  const wb=c.food+c.water+c.warm;
+  if(c.lw!==undefined){
+    const r=wb-c.lw,adv=r-c.rb;c.rb+=.02*(r-c.rb);
+    for(let q=0;q<NO*NH;q++){
+      c.fl[q]*=.97;const d=LR*adv*c.e2[q];
+      if(d>1e-4||d<-1e-4){c.b.w2[q]=clamp(c.b.w2[q]+d,-4,4);c.learn+=Math.abs(d);c.fl[q]=Math.min(1,c.fl[q]+Math.abs(d)*120)}
+    }
+  }
+  c.lw=wb;
 }
 function die(c){
   S.win.push(c.age);S.rings.push({x:c.x,y:c.y,t:0,hue:c.hue});if(S.rings.length>60)S.rings.shift();
@@ -134,6 +155,7 @@ function step(){
   S.t++;
   const P=ponds();
   if(S.food.length<foodN&&rnd()<.35)addFood();
+  for(const f of S.food){f.x+=(rnd()-.5)*.5;f.y+=(rnd()-.5)*.5}
   const born=[];
   for(const c of S.cells){
     let fd=1e9,f=null;
@@ -147,23 +169,28 @@ function step(){
     c.tf=f;
     c.a+=o[0]*.18;
     const sp=(o[1]+1)*1.25;
-    c.x+=Math.cos(c.a)*sp;c.y+=Math.sin(c.a)*sp;
+    c.vx=(c.vx||0)*.8+Math.cos(c.a)*sp*.2;c.vy=(c.vy||0)*.8+Math.sin(c.a)*sp*.2;
+    c.x+=c.vx;c.y+=c.vy;
     const dc=Math.hypot(c.x-C,c.y-C);
-    if(dc>R-8){const k=(R-8)/dc;c.x=C+(c.x-C)*k;c.y=C+(c.y-C)*k;c.a+=Math.PI*.5}
+    if(dc>R-8){const k=(R-8)/dc;c.x=C+(c.x-C)*k;c.y=C+(c.y-C)*k;c.a+=Math.PI*.5;c.vx*=.3;c.vy*=.3}
     c.food-=.0005+sp*.0002;
     c.water-=.0007;if(pd<0)c.water=Math.min(1,c.water+.015);
     const dT=(T-.25)*.006;c.warm=Math.min(1,c.warm+(dT<0?dT*coldK:dT));
     if(f&&fd<14){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++}
     if(f&&f.eaten)S.food=S.food.filter(q=>!q.eaten);
+    learn(c);
     c.age++;c.cd--;
     if(!c.lim)c.lim=6000+rnd()*4000;
     if(c.food<=0||c.water<=0||c.warm<=0||c.age>c.lim){c.dead=1;die(c);continue}
     if(c.age>200&&c.cd<=0&&c.food>.5&&c.water>.5&&c.warm>.4&&S.cells.length+born.length<MAXP){
       c.food-=.3;c.cd=320;c.kids++;
       const k=makeCell(mutate(c.b),c.x+gauss()*6,c.y+gauss()*6,c.gen+1,(c.hue+gauss()*8+360)%360);
-      k.food=.55;k.water=c.water;k.warm=c.warm;born.push(k);
+      k.food=.55;k.water=c.water;k.warm=c.warm;born.push(k);c.lw=c.food+c.water+c.warm;
     }
   }
+  const L=S.cells;
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y;if(dx>22||dx<-22||dy>22||dy<-22)continue;
+    const d=Math.hypot(dx,dy)||1;if(d<22){const m=(22-d)*.25/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
   S.cells=S.cells.filter(c=>!c.dead).concat(born);
   while(S.cells.length<MINP)spawn();
   if(S.t%500===0){
@@ -174,7 +201,7 @@ function step(){
 
 // ---------- drawing ----------
 const cv=$('cv'),ctx=cv.getContext('2d'),bc=$('brain'),bx=bc.getContext('2d'),sc=$('spark'),sx=sc.getContext('2d');
-let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,speed=.25,acc=0,lastSave=0,lastSpark=-1;
+let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,cam={x:C,y:C,z:1},speed=.25,acc=0,lastSave=0,lastSpark=-1;
 function fit(c,g){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*DPR));c.height=Math.max(1,Math.round(r.height*DPR));g.setTransform(DPR,0,0,DPR,0,0);return r}
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
@@ -193,33 +220,52 @@ function resize(){
   g.fillStyle=heat;g.fillRect(0,0,r.width,r.height);
   let s=7;for(let i=0;i<900;i++){s=s*16807%2147483647;const a=s/2147483647*6.283;s=s*16807%2147483647;const d=Math.sqrt(s/2147483647)*R;
     g.fillStyle='rgba(255,235,200,.035)';g.fillRect(X(C+Math.cos(a)*d),oy+(C+Math.sin(a)*d)*scale,1.2,1.2)}
+  for(let i=0;i<34;i++){s=s*16807%2147483647;const a=s/2147483647*6.283;s=s*16807%2147483647;const d=Math.sqrt(s/2147483647)*R;s=s*16807%2147483647;const br=(8+s/2147483647*34)*scale;
+    const bx0=X(C+Math.cos(a)*d),by0=oy+(C+Math.sin(a)*d)*scale,bl=g.createRadialGradient(bx0,by0,0,bx0,by0,br);
+    bl.addColorStop(0,'rgba(255,240,215,.07)');bl.addColorStop(.7,'rgba(255,240,215,.035)');bl.addColorStop(1,'rgba(255,240,215,0)');g.fillStyle=bl;g.fillRect(bx0-br,by0-br,br*2,br*2)}
+  g.strokeStyle='rgba(255,240,215,.06)';g.lineWidth=1;
+  for(let i=0;i<10;i++){const q=()=>{s=s*16807%2147483647;return ox+s/2147483647*1000*scale},w=()=>{s=s*16807%2147483647;return oy+s/2147483647*1000*scale};
+    const fx=q(),fy=w();g.beginPath();g.moveTo(fx,fy);g.quadraticCurveTo(fx+(q()-fx)*.3,fy+(w()-fy)*.3,fx+(q()-fx)*.25,fy+(w()-fy)*.25);g.stroke()}
+  const vg=g.createRadialGradient(X(C),oy+C*scale,R*scale*.7,X(C),oy+C*scale,R*scale);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
   g.restore();
   g.beginPath();g.arc(X(C),oy+C*scale,R*scale,0,6.283);g.lineWidth=3;g.strokeStyle='rgba(242,233,219,.22)';g.stroke();
   g.beginPath();g.arc(X(C),oy+C*scale,R*scale+5,0,6.283);g.lineWidth=1;g.strokeStyle='rgba(242,233,219,.08)';g.stroke();
 }
 const hsl=(h,s,l,a=1)=>`hsla(${h|0},${s}%,${l}%,${a})`;
 function drawWorld(){
-  const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.drawImage(bg,0,0,r.width,r.height);
+  const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+  const tm=performance.now()/16;
+  ctx.save();ctx.translate(r.width/2,r.height/2);ctx.scale(cam.z,cam.z);ctx.translate(-(ox+cam.x*scale),-(oy+cam.y*scale));
+  ctx.drawImage(bg,0,0,r.width,r.height);
   const X=v=>ox+v*scale,Y=v=>oy+v*scale;
   // heat lamp core
   const pulse=1+Math.sin(S.t*.03)*.06;
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(6,16*scale)*pulse,0,6.283);ctx.fillStyle='#ffc06a';ctx.fill();
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(3,8*scale),0,6.283);ctx.fillStyle='#fff1cf';ctx.fill();
-  ctx.font='13px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=(13/cam.z)+'px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='rgba(255,225,180,.85)';ctx.fillText('тепло',X(C),Y(C)+Math.max(6,16*scale)+14);
   for(const p of ponds()){
-    const g=ctx.createRadialGradient(X(p.x-12),Y(p.y-14),2,X(p.x),Y(p.y),p.r*scale);
-    g.addColorStop(0,'rgba(150,215,255,.9)');g.addColorStop(.55,'rgba(60,150,230,.65)');g.addColorStop(1,'rgba(40,110,200,.25)');
-    ctx.beginPath();ctx.arc(X(p.x),Y(p.y),p.r*scale,0,6.283);ctx.fillStyle=g;ctx.fill();
-    ctx.lineWidth=1.5;ctx.strokeStyle='rgba(170,225,255,.55)';ctx.stroke();
-    ctx.fillStyle='rgba(205,235,255,.85)';ctx.fillText('вода',X(p.x),Y(p.y)+p.r*scale+12);
+    const pr=p.r*scale,px=X(p.x),py=Y(p.y),N=28,pt=i=>{const g=i/N*6.283,rr=pr*(1+.035*Math.sin(tm*.02+i*1.3+p.k*2)+.03*Math.sin(i*2.7+p.k*4));return[px+Math.cos(g)*rr,py+Math.sin(g)*rr]};
+    ctx.beginPath();let a0=pt(0),a1=pt(1);ctx.moveTo((a0[0]+a1[0])/2,(a0[1]+a1[1])/2);
+    for(let i=1;i<=N;i++){const q=pt(i%N),n=pt((i+1)%N);ctx.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}
+    const g=ctx.createRadialGradient(px,py,pr*.2,px,py,pr);
+    g.addColorStop(0,'rgba(140,190,215,.08)');g.addColorStop(.8,'rgba(150,205,235,.18)');g.addColorStop(1,'rgba(195,232,250,.4)');
+    ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle='rgba(8,18,26,.7)';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='rgba(222,243,255,.8)';ctx.stroke();
+    ctx.beginPath();ctx.arc(px,py,pr*.78,3.5,4.6);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();ctx.lineCap='butt';
+    ctx.lineWidth=.8;ctx.strokeStyle='rgba(222,243,255,.45)';
+    for(let i=0;i<5;i++){const ga=p.k*3+i*1.7,gr=pr*(.2+.12*i);ctx.beginPath();ctx.arc(px+Math.cos(ga)*gr,py+Math.sin(ga)*gr+Math.sin(tm*.03+i)*1.5,pr*(.04+.012*i),0,6.283);ctx.stroke()}
+    ctx.fillStyle='rgba(205,235,255,.85)';ctx.fillText('вода',px,py+pr+12);
   }
-  const fr=Math.max(2.4,4.2*scale);
-  for(const f of S.food){const x=X(f.x),y=Y(f.y);ctx.beginPath();ctx.arc(x,y,fr,0,6.283);ctx.fillStyle='rgba(120,205,70,.85)';ctx.fill();ctx.beginPath();ctx.arc(x-fr*.25,y-fr*.25,fr*.45,0,6.283);ctx.fillStyle='rgba(210,250,160,.9)';ctx.fill()}
+  const fr=Math.max(2.2,3.6*scale);
+  for(const f of S.food){const x=X(f.x),y=Y(f.y),fs=f.s||0;
+    for(let i=0;i<3;i++){const ga=fs+i*2.094,cx=x+Math.cos(ga)*fr*.75,cy=y+Math.sin(ga)*fr*.75;
+      ctx.beginPath();ctx.arc(cx,cy,fr*.8,0,6.283);ctx.fillStyle='rgba(105,190,65,.6)';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='rgba(205,245,150,.85)';ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,fr*.28,0,6.283);ctx.fillStyle='rgba(35,85,25,.75)';ctx.fill()}}
   for(const g of S.rings){const k=g.t/40;ctx.beginPath();ctx.arc(X(g.x),Y(g.y),(6+k*18)*scale+2,0,6.283);ctx.strokeStyle=hsl(g.hue,40,70,.5*(1-k));ctx.lineWidth=1.5;ctx.stroke()}
   const sc0=sel&&S.cells.find(c=>c.id===sel);
   if(sc0&&sc0.tf){ctx.beginPath();ctx.moveTo(X(sc0.x),Y(sc0.y));ctx.lineTo(X(sc0.tf.x),Y(sc0.tf.y));ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(143,220,90,.6)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
-  const cr=Math.max(6,12*scale),k=speed<1?acc:1,tm=performance.now()/16;
+  const cr=Math.max(6,12*scale),k=speed<1?acc:1;
   for(const c of S.cells){
     const hp=Math.min(c.food,c.water,c.warm),h=c.hue,id=c.id;
     const x=X(c.px===undefined?c.x:c.px+(c.x-c.px)*k),y=Y(c.py===undefined?c.y:c.py+(c.y-c.py)*k),a=c.pa===undefined?c.a:c.pa+(c.a-c.pa)*k;
@@ -237,28 +283,47 @@ function drawWorld(){
     ctx.beginPath();ctx.arc(cr*.3,0,cr*.38,0,6.283);ctx.fillStyle=hsl(h,45,22,.8);ctx.fill();
     ctx.beginPath();ctx.arc(cr*.38,-cr*.06,cr*.13,0,6.283);ctx.fillStyle=hsl(h,50,50,.9);ctx.fill();
     ctx.restore();
-    if(c.id===sel){ctx.beginPath();ctx.arc(x,y,cr*1.2+6,0,6.283);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+    if(c.id===sel){ctx.beginPath();ctx.arc(x,y,cr*1.2+6,0,6.283);ctx.strokeStyle='#fff';ctx.lineWidth=2/cam.z;ctx.stroke()}
   }
+  ctx.restore();
 }
+const COL={};
 function drawBrain(c){
   const r=bc.getBoundingClientRect(),W=r.width,H=r.height;bx.clearRect(0,0,W,H);
   if(!c)return;
-  const st=getComputedStyle(document.documentElement),POS=st.getPropertyValue('--pos').trim(),NEG=st.getPropertyValue('--neg').trim(),INK=st.getPropertyValue('--ink').trim(),MUTE=st.getPropertyValue('--mute').trim();
-  const x0=Math.min(98,W*.3),x2=W-Math.min(92,W*.27),x1=(x0+x2)/2,top=14,bot=H-14;
-  const yi=i=>top+(bot-top)*(i+.5)/NI,yh=j=>top+(bot-top)*(j+.5)/NH,yo=k=>top+(bot-top)*(k+1)/(NO+1);
-  const {i:ai,h:ah,o:ao}=c.act,b=c.b;
-  const link=(xa,ya,xb,yb,w,sig)=>{bx.beginPath();bx.moveTo(xa,ya);bx.bezierCurveTo((xa+xb)/2,ya,(xa+xb)/2,yb,xb,yb);
-    bx.strokeStyle=w>0?POS:NEG;bx.globalAlpha=.12+.88*Math.min(1,Math.abs(w*sig));bx.lineWidth=.4+Math.min(5,Math.abs(w)*1.5);bx.stroke()};
-  for(let j=0;j<NH;j++)for(let i=0;i<NI;i++)link(x0,yi(i),x1,yh(j),b.w1[j*NI+i],ai[i]);
-  for(let k=0;k<NO;k++)for(let j=0;j<NH;j++)link(x1,yh(j),x2,yo(k),b.w2[k*NH+j],ah[j]);
+  if(!COL.ok){const st=getComputedStyle(document.documentElement);for(const k of['--pos','--neg','--ink','--mute','--food','--water','--heat'])COL[k]=st.getPropertyValue(k).trim();COL.ok=1}
+  const POS=COL['--pos'],NEG=COL['--neg'],INK=COL['--ink'],MUTE=COL['--mute'],tm=performance.now()/16;
+  const x0=Math.min(104,W*.3),x2=W-Math.min(96,W*.28),x1=(x0+x2)/2,top=14,bot=H-14;
+  const yi=i=>top+(bot-top)*(i+.5)/NI,yh=j=>top+(bot-top)*(j+.5)/NH,yo=k=>top+(bot-top)*(k*2+1)/(NO*2);
+  const {i:ai,h:ah,o:ao}=c.act,b=c.b,dots=[];
+  const link=(xa,ya,xb,yb,w,sig,fl,ph)=>{
+    const mx=(xa+xb)/2,s=Math.min(1,Math.abs(w*sig)),lw=.5+Math.min(4,Math.abs(w)*1.2),col=w>0?POS:NEG;
+    bx.beginPath();bx.moveTo(xa,ya);bx.bezierCurveTo(mx,ya,mx,yb,xb,yb);
+    bx.strokeStyle=col;bx.globalAlpha=.05+.75*s;bx.lineWidth=lw;bx.stroke();
+    if(fl>.05){bx.strokeStyle='#fff';bx.globalAlpha=Math.min(1,fl);bx.lineWidth=lw+1.5;bx.stroke()}
+    if(s>.3){const t=(tm*.012+ph)%1,u=1-t;dots.push([u*u*u*xa+3*u*u*t*mx+3*u*t*t*mx+t*t*t*xb,u*u*u*ya+3*u*u*t*ya+3*u*t*t*yb+t*t*t*yb,col])}
+  };
+  for(let j=0;j<NH;j++)for(let i=0;i<NI;i++)link(x0,yi(i),x1,yh(j),b.w1[j*NI+i],ai[i],0,(i*7+j*3)%10/10);
+  for(let k=0;k<NO;k++)for(let j=0;j<NH;j++)link(x1,yh(j),x2,yo(k),b.w2[k*NH+j],ah[j],c.fl?c.fl[k*NH+j]:0,(j*3+k*5)%10/10);
   bx.globalAlpha=1;
-  const node=(x,y,v,rad)=>{bx.beginPath();bx.arc(x,y,rad,0,6.283);bx.fillStyle='#2a231b';bx.fill();
-    bx.globalAlpha=Math.min(1,Math.abs(v));bx.fillStyle=v>0?POS:NEG;bx.fill();bx.globalAlpha=1;bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.5)';bx.stroke()};
+  for(const d of dots){bx.beginPath();bx.arc(d[0],d[1],2.6,0,6.283);bx.fillStyle='#fff';bx.fill();bx.lineWidth=1.2;bx.strokeStyle=d[2];bx.stroke()}
+  const node=(x,y,v,rad,col)=>{bx.beginPath();bx.arc(x,y,rad,0,6.283);bx.fillStyle='#2a231b';bx.fill();
+    bx.globalAlpha=Math.min(1,Math.abs(v));bx.fillStyle=col||(v>0?POS:NEG);bx.fill();bx.globalAlpha=1;bx.lineWidth=1.5;bx.strokeStyle=col||'rgba(242,233,219,.5)';bx.stroke()};
   const nr=Math.max(5,Math.min(9,(bot-top)/NI*.32));
   bx.font='13px Onest,system-ui,sans-serif';bx.textBaseline='middle';
-  bx.textAlign='right';for(let i=0;i<NI;i++){node(x0,yi(i),ai[i],nr);bx.fillStyle=MUTE;bx.fillText(IN_L[i],x0-nr-6,yi(i))}
+  bx.textAlign='right';for(let i=0;i<NI;i++){node(x0,yi(i),ai[i],nr,COL[CAT[i]]);bx.fillStyle=MUTE;bx.fillText(IN_L[i],x0-nr-6,yi(i))}
   for(let j=0;j<NH;j++)node(x1,yh(j),ah[j],nr+2);
-  bx.textAlign='left';for(let k=0;k<NO;k++){node(x2,yo(k),ao[k],nr+4);bx.fillStyle=INK;bx.fillText(OUT_L[k],x2+nr+10,yo(k))}
+  // outputs: steering dial and speed ring
+  const R0=16,ty=yo(0),sy=yo(1),ang=-Math.PI/2+ao[0]*1.1,v=(ao[1]+1)/2;
+  bx.textAlign='left';
+  bx.beginPath();bx.arc(x2,ty,R0,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.5)';bx.stroke();
+  bx.beginPath();bx.moveTo(x2-Math.cos(ang)*8,ty-Math.sin(ang)*8);bx.lineTo(x2+Math.cos(ang)*11,ty+Math.sin(ang)*11);
+  bx.lineTo(x2+Math.cos(ang+2.6)*6+Math.cos(ang)*5,ty+Math.sin(ang+2.6)*6+Math.sin(ang)*5);bx.moveTo(x2+Math.cos(ang)*11,ty+Math.sin(ang)*11);
+  bx.lineTo(x2+Math.cos(ang-2.6)*6+Math.cos(ang)*5,ty+Math.sin(ang-2.6)*6+Math.sin(ang)*5);bx.lineWidth=2.5;bx.lineCap='round';bx.strokeStyle=INK;bx.stroke();bx.lineCap='butt';
+  bx.fillStyle=INK;bx.fillText('поворот',x2+R0+8,ty-8);bx.fillStyle=MUTE;bx.fillText(ao[0]<-.15?'влево':ao[0]>.15?'вправо':'прямо',x2+R0+8,ty+9);
+  bx.beginPath();bx.arc(x2,sy,R0,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.3)';bx.stroke();
+  bx.beginPath();bx.arc(x2,sy,R0-3,-Math.PI/2,-Math.PI/2+v*6.283);bx.lineWidth=5;bx.strokeStyle=COL['--heat'];bx.stroke();
+  bx.fillStyle=INK;bx.fillText('скорость',x2+R0+8,sy-8);bx.fillStyle=MUTE;bx.fillText(Math.round(v*100)+'%',x2+R0+8,sy+9);
 }
 function drawSpark(){
   if(lastSpark===S.hist.length)return;lastSpark=S.hist.length;
@@ -279,6 +344,11 @@ function panel(c){
   $('wDot').style.background=hsl(c.hue,65,58);
   $('wName').textContent='Клетка №'+c.id;
   $('wInfo').textContent=`поколение ${c.gen} · возраст ${c.age} · потомков ${c.kids}`;
+  const ai=c.act.i,o=c.act.o,nd=[['голодна',1-c.food],['хочет пить',1-c.water],['мёрзнет',1-c.warm]].sort((p,q)=>q[1]-p[1])[0];
+  let go='плывёт, ищет';
+  if(o[1]<-.7)go='почти стоит';
+  else{const tg=[[c.tf?Math.abs(ai[0]):9,'плывёт к еде'],[Math.abs(ai[2]),'плывёт к воде'],[Math.abs(ai[4]),'плывёт к теплу']].sort((p,q)=>p[0]-q[0])[0];if(tg[0]<.12)go=tg[1]}
+  const now='Сейчас: '+(nd[1]>.4?nd[0]:'всё в норме')+' · '+go;if($('wNow').textContent!==now)$('wNow').textContent=now;
   [['mF','vF',c.food],['mW','vW',c.water],['mT','vT',c.warm]].forEach(([m,v,x])=>{$(m).style.width=pct(x)+'%';$(v).textContent=pct(x)+'%'});
 }
 function pick(){
@@ -305,6 +375,9 @@ function frame(){
   for(const g of S.rings)g.t+=1;S.rings=S.rings.filter(g=>g.t<40);
   if(S.t-lastSave>=1200||S.t<lastSave){lastSave=S.t;save()}
   const c=pick();
+  const zm=!follow&&c,kk=speed<1?acc:1;
+  cam.z+=((zm?3:1)-cam.z)*.1;cam.x+=((zm?(c.px===undefined?c.x:c.px+(c.x-c.px)*kk):C)-cam.x)*.1;cam.y+=((zm?(c.py===undefined?c.y:c.py+(c.y-c.py)*kk):C)-cam.y)*.1;
+  const ht=zm?'Нажми мимо клетки — отдалить':'Нажми на клетку — приблизить и увидеть её мозг';if($('hint').textContent!==ht)$('hint').textContent=ht;
   drawWorld();drawBrain(c);drawSpark();panel(c);
   requestAnimationFrame(frame);
 }
@@ -316,10 +389,9 @@ function start(data){
   resize();requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerdown',e=>{
-  const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left-ox)/scale,wy=(e.clientY-r.top-oy)/scale;
+  const r=cv.getBoundingClientRect(),wx=((e.clientX-r.left-r.width/2)/cam.z+cam.x*scale)/scale,wy=((e.clientY-r.top-r.height/2)/cam.z+cam.y*scale)/scale;
   let best=null,bd=40;for(const c of S.cells){const d=Math.hypot(c.x-wx,c.y-wy);if(d<bd){bd=d;best=c}}
   if(best){sel=best.id;follow=false}else follow=true;
-  $('hint').style.opacity=0;
 });
 $('bSpeed').addEventListener('click',()=>{speed=speed===.25?1:speed===1?4:speed===4?16:.25;acc=0;$('bSpeed').textContent='×'+(speed<1?'¼':speed)});
 $('rFood').addEventListener('input',e=>{foodN=+e.target.value});
@@ -329,7 +401,7 @@ $('bReset').addEventListener('click',()=>{reset();try{localStorage.removeItem(KE
 const ro=new ResizeObserver(resize);ro.observe($('world'));ro.observe(bc.parentElement);
 window.claude?.hot?.snapshot?.(()=>pack());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__sim=()=>S;window.__step=n=>{for(let i=0;i<n;i++)step()};
+window.__sim=()=>S;window.__lr=v=>{LR=v};window.__step=n=>{for(let i=0;i<n;i++)step()};
 }
 </script>
 </body>
