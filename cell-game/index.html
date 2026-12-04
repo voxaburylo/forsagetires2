@@ -40,7 +40,7 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .bar{height:8px;border-radius:4px;background:#2b241c;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;transition:width .2s linear}
 .m span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.fig{position:relative;flex:1 1 300px;min-height:300px}
+.fig{position:relative;flex:1 1 240px;min-height:230px}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .legend{font-size:13px;color:var(--mute);margin:0}
 .legend em{font-style:normal;font-weight:600}
@@ -48,6 +48,10 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .spark canvas{position:absolute;inset:0;width:100%;height:100%}
 .sl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .sl b{color:var(--ink);font-weight:600}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:50%}
+.set{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:0 10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+.set input{width:100%;height:36px;accent-color:var(--heat);margin:0}
 @media(max-width:760px){
 .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
 .world{height:min(100vw,64svh)}
@@ -62,8 +66,8 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="app">
 <header>
 <h1>Эволюция клеток</h1>
-<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span></div>
-<div class="btns"><button id="bSpeed" type="button" aria-label="Скорость">×1</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
+<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span></div>
+<div class="btns"><button id="bSpeed" type="button" aria-label="Скорость">×¼</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
 </header>
 <div class="world" id="world"><canvas id="cv"></canvas><div class="hint" id="hint">Нажми на клетку — увидишь её мозг</div></div>
 <aside class="side">
@@ -76,12 +80,18 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="fig"><canvas id="brain"></canvas></div>
 <p class="legend"><em style="color:var(--pos)">Синие</em> связи усиливают сигнал, <em style="color:var(--neg)">красные</em> гасят. Толще — сильнее. Яркий нейрон — сейчас активен.</p>
 <div><div class="sl"><span>Сколько в среднем живут</span><b id="sLife">—</b></div><div class="spark"><canvas id="spark"></canvas></div></div>
+<div class="set">
+<label for="rFood">Еды в мире</label><input type="range" id="rFood" min="30" max="160" step="5">
+<label for="rCold">Холод</label><input type="range" id="rCold" min="0.4" max="2.5" step="0.1">
+<label for="rMut">Мутации</label><input type="range" id="rMut" min="0.05" max="0.9" step="0.05">
+</div>
 </aside>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const C=500,R=480,NI=10,NH=6,NO=2,MAXP=100,MINP=30,FOODN=90,SEE=300;
+const C=500,R=480,NI=10,NH=6,NO=2,MAXP=100,MINP=30,SEE=300;
+let foodN=90,coldK=1,mutS=.35;
 const IN_L=['еда: куда','еда: рядом','вода: куда','вода: рядом','тепло: куда','тепло: сила','голод','жажда','холод','константа'];
 const OUT_L=['поворот','скорость'];
 const KEY='cells-evo-v2';
@@ -89,7 +99,7 @@ const rnd=Math.random;
 const gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const newBrain=()=>({w1:Array.from({length:NH*NI},()=>gauss()*.9),w2:Array.from({length:NO*NH},()=>gauss()*.9),b2:Array.from({length:NO},()=>gauss()*.3)});
-const mutArr=a=>a.map(w=>rnd()<.01?gauss():rnd()<.2?clamp(w+gauss()*.35,-4,4):w);
+const mutArr=a=>a.map(w=>rnd()<.01?gauss():rnd()<.2?clamp(w+gauss()*mutS,-4,4):w);
 const mutate=b=>({w1:mutArr(b.w1),w2:mutArr(b.w2),b2:mutArr(b.b2)});
 
 let S;
@@ -103,7 +113,7 @@ function spawn(){
   if(S.hof.length&&rnd()<.9){const h=S.hof[Math.floor(rnd()*S.hof.length)];br=mutate(h.b);gen=h.gen+1;hue=(h.hue+gauss()*10+360)%360}else br=newBrain();
   S.cells.push(makeCell(br,C+Math.cos(a)*r,C+Math.sin(a)*r,gen,hue));
 }
-function reset(){S=fresh();for(let i=0;i<40;i++)spawn();for(let i=0;i<FOODN;i++)addFood();sel=null;follow=true}
+function reset(){S=fresh();for(let i=0;i<40;i++)spawn();for(let i=0;i<foodN;i++)addFood();sel=null;follow=true}
 function addFood(){const r=270+rnd()*190,a=rnd()*6.283;S.food.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r})}
 const ponds=()=>[0,1,2].map(k=>{const a=k*2.094+S.t*.00015;return{x:C+Math.cos(a)*230,y:C+Math.sin(a)*230,r:58}});
 const temp=(x,y)=>{const d=Math.hypot(x-C,y-C);return Math.exp(-((d/230)**2))};
@@ -123,7 +133,7 @@ function die(c){
 function step(){
   S.t++;
   const P=ponds();
-  if(S.food.length<FOODN&&rnd()<.35)addFood();
+  if(S.food.length<foodN&&rnd()<.35)addFood();
   const born=[];
   for(const c of S.cells){
     let fd=1e9,f=null;
@@ -133,6 +143,7 @@ function step(){
     const T=temp(c.x,c.y);
     const inp=[f?relAng(c,f.x,f.y):0,f?1-fd/SEE:0,relAng(c,p.x,p.y),pd<0?1:Math.max(0,1-pd/400),relAng(c,C,C),T,1-c.food,1-c.water,1-c.warm,1];
     const o=think(c,inp);
+    c.px=c.x;c.py=c.y;c.pa=c.a;
     c.tf=f;
     c.a+=o[0]*.18;
     const sp=(o[1]+1)*1.25;
@@ -141,8 +152,8 @@ function step(){
     if(dc>R-8){const k=(R-8)/dc;c.x=C+(c.x-C)*k;c.y=C+(c.y-C)*k;c.a+=Math.PI*.5}
     c.food-=.0005+sp*.0002;
     c.water-=.0007;if(pd<0)c.water=Math.min(1,c.water+.015);
-    c.warm=Math.min(1,c.warm+(T-.25)*.006);
-    if(f&&fd<10){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++}
+    const dT=(T-.25)*.006;c.warm=Math.min(1,c.warm+(dT<0?dT*coldK:dT));
+    if(f&&fd<14){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++}
     if(f&&f.eaten)S.food=S.food.filter(q=>!q.eaten);
     c.age++;c.cd--;
     if(!c.lim)c.lim=6000+rnd()*4000;
@@ -163,7 +174,7 @@ function step(){
 
 // ---------- drawing ----------
 const cv=$('cv'),ctx=cv.getContext('2d'),bc=$('brain'),bx=bc.getContext('2d'),sc=$('spark'),sx=sc.getContext('2d');
-let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,speed=1,lastSpark=-1;
+let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,speed=.25,acc=0,lastSave=0,lastSpark=-1;
 function fit(c,g){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*DPR));c.height=Math.max(1,Math.round(r.height*DPR));g.setTransform(DPR,0,0,DPR,0,0);return r}
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
@@ -194,27 +205,39 @@ function drawWorld(){
   const pulse=1+Math.sin(S.t*.03)*.06;
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(6,16*scale)*pulse,0,6.283);ctx.fillStyle='#ffc06a';ctx.fill();
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(3,8*scale),0,6.283);ctx.fillStyle='#fff1cf';ctx.fill();
+  ctx.font='13px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(255,225,180,.85)';ctx.fillText('тепло',X(C),Y(C)+Math.max(6,16*scale)+14);
   for(const p of ponds()){
     const g=ctx.createRadialGradient(X(p.x-12),Y(p.y-14),2,X(p.x),Y(p.y),p.r*scale);
     g.addColorStop(0,'rgba(150,215,255,.9)');g.addColorStop(.55,'rgba(60,150,230,.65)');g.addColorStop(1,'rgba(40,110,200,.25)');
     ctx.beginPath();ctx.arc(X(p.x),Y(p.y),p.r*scale,0,6.283);ctx.fillStyle=g;ctx.fill();
     ctx.lineWidth=1.5;ctx.strokeStyle='rgba(170,225,255,.55)';ctx.stroke();
+    ctx.fillStyle='rgba(205,235,255,.85)';ctx.fillText('вода',X(p.x),Y(p.y)+p.r*scale+12);
   }
-  const fr=Math.max(1.8,3.2*scale);
-  ctx.fillStyle='#8fdc5a';
-  for(const f of S.food){ctx.beginPath();ctx.arc(X(f.x),Y(f.y),fr,0,6.283);ctx.fill()}
+  const fr=Math.max(2.4,4.2*scale);
+  for(const f of S.food){const x=X(f.x),y=Y(f.y);ctx.beginPath();ctx.arc(x,y,fr,0,6.283);ctx.fillStyle='rgba(120,205,70,.85)';ctx.fill();ctx.beginPath();ctx.arc(x-fr*.25,y-fr*.25,fr*.45,0,6.283);ctx.fillStyle='rgba(210,250,160,.9)';ctx.fill()}
   for(const g of S.rings){const k=g.t/40;ctx.beginPath();ctx.arc(X(g.x),Y(g.y),(6+k*18)*scale+2,0,6.283);ctx.strokeStyle=hsl(g.hue,40,70,.5*(1-k));ctx.lineWidth=1.5;ctx.stroke()}
   const sc0=sel&&S.cells.find(c=>c.id===sel);
   if(sc0&&sc0.tf){ctx.beginPath();ctx.moveTo(X(sc0.x),Y(sc0.y));ctx.lineTo(X(sc0.tf.x),Y(sc0.tf.y));ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(143,220,90,.6)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
-  const cr=Math.max(4,8*scale);
+  const cr=Math.max(6,12*scale),k=speed<1?acc:1,tm=performance.now()/16;
   for(const c of S.cells){
-    const hp=Math.min(c.food,c.water,c.warm),x=X(c.x),y=Y(c.y);
-    ctx.globalAlpha=.45+.55*clamp(hp*2,0,1);
-    ctx.beginPath();ctx.arc(x,y,cr,0,6.283);ctx.fillStyle=hsl(c.hue,65,58);ctx.fill();
-    ctx.lineWidth=1.2;ctx.strokeStyle=hsl(c.hue,80,82);ctx.stroke();
-    ctx.beginPath();ctx.arc(x+Math.cos(c.a)*cr*.45,y+Math.sin(c.a)*cr*.45,cr*.38,0,6.283);ctx.fillStyle=hsl(c.hue,50,25);ctx.fill();
-    ctx.globalAlpha=1;
-    if(c.id===sel){ctx.beginPath();ctx.arc(x,y,cr+5,0,6.283);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+    const hp=Math.min(c.food,c.water,c.warm),h=c.hue,id=c.id;
+    const x=X(c.px===undefined?c.x:c.px+(c.x-c.px)*k),y=Y(c.py===undefined?c.y:c.py+(c.y-c.py)*k),a=c.pa===undefined?c.a:c.pa+(c.a-c.pa)*k;
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.4+.6*clamp(hp*2,0,1);
+    ctx.beginPath();ctx.moveTo(-cr*.95,0);
+    for(let i=1;i<=7;i++)ctx.lineTo(-cr*.95-i*cr*.28,Math.sin(tm*.28+id+i*.9)*cr*.26*(i/7+.25));
+    ctx.strokeStyle=hsl(h,70,80,.6);ctx.lineWidth=1;ctx.stroke();
+    const N=10,pt=i=>{const g=i/N*6.283,rr=cr*(1+.1*Math.sin(tm*.06+id*1.7+i*2.1));return[Math.cos(g)*rr*1.15,Math.sin(g)*rr*.88]};
+    ctx.beginPath();let p0=pt(0),p1=pt(1);ctx.moveTo((p0[0]+p1[0])/2,(p0[1]+p1[1])/2);
+    for(let i=1;i<=N;i++){const q=pt(i%N),n=pt((i+1)%N);ctx.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}
+    const g=ctx.createRadialGradient(-cr*.2,-cr*.25,cr*.1,0,0,cr*1.2);
+    g.addColorStop(0,hsl(h,70,82,.6));g.addColorStop(.7,hsl(h,60,55,.5));g.addColorStop(1,hsl(h,65,45,.75));
+    ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=hsl(h,75,84,.9);ctx.stroke();
+    for(let i=0;i<4;i++){const ga=id*2.4+i*1.9,gr=cr*(.35+.12*i);ctx.beginPath();ctx.arc(Math.cos(ga)*gr-cr*.2,Math.sin(ga)*gr*.7,cr*.09,0,6.283);ctx.fillStyle=hsl(h,50,88,.6);ctx.fill()}
+    ctx.beginPath();ctx.arc(cr*.3,0,cr*.38,0,6.283);ctx.fillStyle=hsl(h,45,22,.8);ctx.fill();
+    ctx.beginPath();ctx.arc(cr*.38,-cr*.06,cr*.13,0,6.283);ctx.fillStyle=hsl(h,50,50,.9);ctx.fill();
+    ctx.restore();
+    if(c.id===sel){ctx.beginPath();ctx.arc(x,y,cr*1.2+6,0,6.283);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
   }
 }
 function drawBrain(c){
@@ -266,9 +289,10 @@ function pick(){
 }
 
 // ---------- save / load ----------
-const pack=()=>({t:S.t,nextId:S.nextId,hist:S.hist,hof:S.hof,cells:S.cells.map(({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})=>({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})),food:S.food.map(f=>({x:f.x,y:f.y}))});
+const pack=()=>({cfg:{foodN,coldK,mutS},t:S.t,nextId:S.nextId,hist:S.hist,hof:S.hof,cells:S.cells.map(({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})=>({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})),food:S.food.map(f=>({x:f.x,y:f.y}))});
 function unpack(d){
   if(!d||!Array.isArray(d.cells)||!d.cells.length)return false;
+  if(d.cfg){foodN=+d.cfg.foodN||90;coldK=+d.cfg.coldK||1;mutS=+d.cfg.mutS||.35}
   S=fresh();Object.assign(S,{t:d.t|0,nextId:d.nextId|0,hist:d.hist||[],hof:d.hof||[],food:d.food||[]});
   S.cells=d.cells.map(c=>Object.assign(c,{act:{i:new Array(NI).fill(0),h:new Array(NH).fill(0),o:[0,0]},tf:null}));
   return true;
@@ -277,9 +301,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 
 // ---------- loop ----------
 function frame(){
-  for(let k=0;k<speed;k++)step();
+  acc+=speed;const n=Math.floor(acc);acc-=n;for(let k=0;k<n;k++)step();
   for(const g of S.rings)g.t+=1;S.rings=S.rings.filter(g=>g.t<40);
-  if(S.t%1200<speed)save();
+  if(S.t-lastSave>=1200||S.t<lastSave){lastSave=S.t;save()}
   const c=pick();
   drawWorld();drawBrain(c);drawSpark();panel(c);
   requestAnimationFrame(frame);
@@ -288,6 +312,7 @@ function start(data){
   let ok=unpack(data&&data.cells?data:null);
   if(!ok){try{ok=unpack(JSON.parse(localStorage.getItem(KEY)))}catch(e){ok=false}}
   if(!ok)reset();
+  $('rFood').value=foodN;$('rCold').value=coldK;$('rMut').value=mutS;
   resize();requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerdown',e=>{
@@ -296,7 +321,10 @@ cv.addEventListener('pointerdown',e=>{
   if(best){sel=best.id;follow=false}else follow=true;
   $('hint').style.opacity=0;
 });
-$('bSpeed').addEventListener('click',()=>{speed=speed===1?4:speed===4?16:1;$('bSpeed').textContent='×'+speed});
+$('bSpeed').addEventListener('click',()=>{speed=speed===.25?1:speed===1?4:speed===4?16:.25;acc=0;$('bSpeed').textContent='×'+(speed<1?'¼':speed)});
+$('rFood').addEventListener('input',e=>{foodN=+e.target.value});
+$('rCold').addEventListener('input',e=>{coldK=+e.target.value});
+$('rMut').addEventListener('input',e=>{mutS=+e.target.value});
 $('bReset').addEventListener('click',()=>{reset();try{localStorage.removeItem(KEY)}catch(e){}lastSpark=-1});
 const ro=new ResizeObserver(resize);ro.observe($('world'));ro.observe(bc.parentElement);
 window.claude?.hot?.snapshot?.(()=>pack());
