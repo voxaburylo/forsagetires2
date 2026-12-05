@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="load">Загружаю мир…</div>
+<div id="load">Загружаю мир… (около 15 МБ)</div>
 <div id="hint">Нажми на траву — человечек пойдёт туда. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
 <button id="me" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
@@ -112,7 +112,11 @@ function freeSpot(minR,maxR,clear){
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
 let hero,mixer,acts={},cur;
-const [tA,tB,rA,rB,sA,sB,sC,bot]=await Promise.all(['models/tree_leaf.glb','models/tree_fir.glb','models/rock_a.glb','models/rock_b.glb','models/shrub_a.glb','models/shrub_b.glb','models/shrub_c.glb','models/xbot.glb'].map(load));
+// published page: models are stored as assets; local copy: models/ folder
+const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'f7d170410c221b9aac9b57c4eaae60a5',rock_b:'20c4a4b81f43123c44ce66f747fe7cea',
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86'};
+const murl=n=>/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:'?'models/'+n+'.glb':'/_blob/'+BLOB[n];
+const [tA,tB,rA,rB,sA,sB,sC,bot]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','xbot'].map(n=>load(murl(n))));
 function prep(src,targetH){
   const o=src.scene;o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
   const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,k=targetH/h;o.scale.setScalar(k);
