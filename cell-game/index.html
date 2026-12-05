@@ -14,7 +14,7 @@
    COLOUR dark agar ground, warm ink, heat orange, water blue, food green; links blue (+) and pink-red (−)
    TYPE   Onest 800 for the title, Onest for text
    LAYOUT laptop: dish left filling height, brain panel right; phone: title, dish, brain below */
-:root{color-scheme:dark;--bg:#15110d;--panel:#1e1913;--ink:#f2e9db;--mute:#a99b87;--line:#30281f;--heat:#ff9a3c;--water:#4fb8ff;--food:#8fdc5a;--pos:#7fd1ff;--neg:#ff5d73}
+:root{color-scheme:dark;--sig:#ffe27a;--big:#c39bff;--bg:#15110d;--panel:#1e1913;--ink:#f2e9db;--mute:#a99b87;--line:#30281f;--heat:#ff9a3c;--water:#4fb8ff;--food:#8fdc5a;--pos:#7fd1ff;--neg:#ff5d73}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Onest,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -59,6 +59,14 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .ck input{width:20px;height:20px;accent-color:var(--heat);margin:0}
 .eras{position:relative;height:120px}
 .eras canvas{position:absolute;inset:0;width:100%;height:100%}
+.soc{display:grid;gap:6px}
+#lang{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.lr{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px}
+.lr i{display:block;height:10px;border-radius:5px}
+.roles{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#2b241c}
+.roles i{display:block;height:100%}
+.rl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.rl span{display:inline-flex;align-items:center;gap:5px}.rl span i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .rec div{background:#251f18;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .rec b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -77,7 +85,7 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="app">
 <header>
 <h1>Эволюция клеток</h1>
-<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span>сложность <b id="sDiff">0%</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span><span class="lg"><i style="background:var(--neg)"></i>хищник</span></div>
+<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span>сложность <b id="sDiff">0%</b></span><span>сезон <b id="sSea">лето</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span><span class="lg"><i style="background:var(--neg)"></i>хищник</span></div>
 <div class="btns"><button id="bFF" type="button">Перемотка</button><button id="bSpeed" type="button" aria-label="Скорость">×¼</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
 </header>
 <div class="world" id="world"><canvas id="cv"></canvas><div class="stg" id="stg"></div><div class="hint" id="hint">Нажми на клетку — приблизить и увидеть её мозг</div></div>
@@ -88,10 +96,15 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="m"><span>Еда</span><div class="bar"><i id="mF" style="background:var(--food)"></i></div><span id="vF"></span></div>
 <div class="m"><span>Вода</span><div class="bar"><i id="mW" style="background:var(--water)"></i></div><span id="vW"></span></div>
 <div class="m"><span>Тепло</span><div class="bar"><i id="mT" style="background:var(--heat)"></i></div><span id="vT"></span></div>
+<div class="m"><span>Запас</span><div class="bar"><i id="mZ" style="background:#e8d3a8"></i></div><span id="vZ"></span></div>
 </div>
 <div class="fig"><canvas id="brain"></canvas></div>
 <p class="legend">Слева — что клетка чувствует, справа — чего она хочет. Побеждает самое сильное желание (обведено белым). <em style="color:var(--pos)">Синие</em> связи усиливают, <em style="color:var(--neg)">красные</em> гасят. <em style="color:#fff">Белая вспышка</em> — связь изменилась при жизни. Нейроны посередине появляются сами, через мутации.</p>
 <div><div class="sl"><span>Мозг чемпиона по поколениям</span><b id="sBrain"></b></div><div class="eras"><canvas id="eras"></canvas></div></div>
+<div class="soc">
+<div class="sl"><span>Язык сигналов</span><b id="lgSum"></b></div><div id="lang"></div>
+<div class="sl"><span>Роли в популяции</span><b id="gSum"></b></div><div class="roles" id="roles"></div><div id="roleL" class="rl"></div>
+</div>
 <div class="rec">
 <div><b id="rLife">—</b><span>самая долгая жизнь</span></div>
 <div><b id="rAte">—</b><span>больше всего съел</span></div>
@@ -111,13 +124,15 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const C=500,R=480,NI=10,NO=5,HID=100,MAXP=100,MINP=30,MAXPR=10,SEE=300;
+const C=500,R=480,NI=14,NO=7,HID=100,MAXP=100,MINP=30,MAXPR=10,SEE=300;
 let INIT=4,PA=.3,PS=.08;let foodN=90,coldK=1,mutS=.35,predOn=true,autoOn=true,LR=.03;
-const IN_L=['еда близко','вода близко','тепло близко','голод','жажда','холод','сосед близко','хищник близко','стенка близко','всегда 1'];
-const CAT=['--food','--water','--heat','--food','--water','--heat','--mute','--neg','--mute','--mute'];
-const OUT_L=['к еде','к воде','к теплу','убегать','скорость'],OUT_C=['--food','--water','--heat','--neg','--ink'];
-const GOAL=['плывёт к еде','плывёт к воде','плывёт к теплу','убегает от хищника'];
-const KEY='cells-evo-v6';
+const IN_L=['еда близко','вода близко','тепло близко','голод','жажда','холод','сосед близко','хищник близко','стенка близко','всегда 1','сигнал соседа','гигант близко','зима','свои рядом'];
+const CAT=['--food','--water','--heat','--food','--water','--heat','--mute','--neg','--mute','--mute','--sig','--big','--water','--mute'];
+const OUT_L=['к еде','к воде','к теплу','убегать','к гиганту','скорость','свет'],OUT_C=['--food','--water','--heat','--neg','--big','--ink','--sig'],NG=5;
+const GOAL=['плывёт к еде','плывёт к воде','плывёт к теплу','убегает от хищника','охотится на гиганта'];
+const ROLE=['собиратель','водонос','грелка','осторожный','охотник'];
+const SEASON=8000;
+const KEY='cells-evo-v7';
 const rnd=Math.random;
 const gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -145,10 +160,11 @@ function mutate(g0){
   return g;
 }
 
+const winter=()=>(1-Math.cos(2*Math.PI*S.t/SEASON))/2;
 const ST_N=['одноклеточные','клетки с ресничками','многоядерные клетки','колонии клеток'],ST_R=[11,14,18,23],ST_SP=[1,.95,.9,.85],ST_F=[1,1.15,1.3,1.5],ST_Z=[1.5,1.3,1.15,1];
 const stage=c=>c.kind?0:c.st|0;
 const rad=c=>c.kind?16:ST_R[stage(c)];
-function fresh(){return{maxSt:0,t:0,nextId:1,nextNode:HID,cells:[],food:[],hof:[],hofP:[],hist:[],win:[],rings:[],eras:[],diff:0,rec:{life:0,ate:0,kids:0,brain:0}}}
+function fresh(){return{maxSt:0,t:0,nextId:1,nextNode:HID,cells:[],food:[],hof:[],hofP:[],hist:[],win:[],rings:[],eras:[],diff:0,rec:{life:0,ate:0,kids:0,brain:0},big:[],bigT:0,giants:0}}
 function makeCell(g,x,y,gen,hue,kind){
   return{id:S.nextId++,kind,x,y,a:rnd()*6.283,g,food:.8,water:.8,warm:.8,age:0,gen,kids:0,ate:0,hue,cd:200,dig:0,v:{},act:{i:new Array(NI).fill(0),o:new Array(NO).fill(0)},goal:-1,tf:null};
 }
@@ -194,8 +210,10 @@ function die(c){
 }
 function step(){
   S.t++;
-  const P=ponds(),effFood=Math.round(foodN*(1-.6*S.diff)),cold=coldK*(1+S.diff);
-  if(S.food.length<effFood&&rnd()<.35)addFood();
+  const P=ponds(),win=winter(),effFood=Math.round(foodN*(1-.6*S.diff)*(1-.45*win)),cold=coldK*(1+S.diff)*(1+.4*win);
+  if(S.food.length<effFood&&rnd()<.35*(1.1-.5*win))addFood();
+  if(S.big.length<2&&S.t>S.bigT){const a=rnd()*6.283,r=200+rnd()*220;S.big.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,a:rnd()*6.283,hp:1,id:rnd()*99})}
+  for(const B of S.big){B.a+=gauss()*.05;B.x+=Math.cos(B.a)*.35;B.y+=Math.sin(B.a)*.35;const d=Math.hypot(B.x-C,B.y-C);if(d>R-40){B.a+=Math.PI;B.x=C+(B.x-C)*(R-40)/d;B.y=C+(B.y-C)*(R-40)/d}B.n=0;B.at=[]}
   for(const f of S.food){f.x+=(rnd()-.5)*.5;f.y+=(rnd()-.5)*.5}
   const L=S.cells,born=[];let nPrey=0,nPred=0,ate=false;
   for(const c of L)c.kind?nPred++:nPrey++;
@@ -212,18 +230,23 @@ function step(){
     if(c.kind){if(om&&od<SEE){f=om;fd=od}}
     else{for(const q of S.food){const d=(q.x-c.x)**2+(q.y-c.y)**2;if(d<fd){fd=d;f=q}}fd=Math.sqrt(fd);if(em&&ed<fd){f=em;fd=ed}if(fd>SEE)f=null}
     let pd=1e9,p=null;for(const q of P){const d=Math.hypot(q.x-c.x,q.y-c.y)-q.r;if(d<pd){pd=d;p=q}}
+    let gd=1e9,gB=null;if(!c.kind)for(const B of S.big){const d=Math.hypot(B.x-c.x,B.y-c.y);if(d<gd){gd=d;gB=B}}
+    let kin=0;if(!c.kind)for(const q of L)if(q!==c&&!q.kind&&!q.dead&&Math.abs(q.x-c.x)<70&&Math.abs(q.y-c.y)<70)kin++;
+    if(gB&&gd<rad(c)+34+8){gB.n++;gB.at.push(c)}
     const T=temp(c.x,c.y),dc0=Math.hypot(c.x-C,c.y-C),thr=!c.kind&&om&&od<250,nb=sm&&sd<150;
-    const inp=[f?1-fd/SEE:0,pd<0?1:Math.max(0,1-pd/400),T,1-c.food,1-c.water,1-c.warm,nb?1-sd/150:0,thr?1-od/250:0,Math.max(0,1-(R-dc0)/80),1];
+    const inp=[f?1-fd/SEE:0,pd<0?1:Math.max(0,1-pd/400),T,1-c.food,1-c.water,1-c.warm,nb?1-sd/150:0,thr?1-od/250:0,Math.max(0,1-(R-dc0)/80),1,nb?sm.sig||0:0,gB&&gd<SEE?1-gd/SEE:0,win,Math.min(1,kin/5)];
     const o=think(c,inp);
     c.px=c.x;c.py=c.y;c.pa=c.a;c.tf=f;
     // the brain picks what it wants most; the body steers there
-    let goal=-1,best=.05;for(let k=0;k<4;k++)if(o[k]>best){best=o[k];goal=k}
+    let goal=-1,best=.05;for(let k=0;k<NG;k++)if(o[k]>best){best=o[k];goal=k}
     let ta=null;
     if(goal===0&&f)ta=relAng(c,f.x,f.y);else if(goal===1)ta=relAng(c,p.x,p.y);else if(goal===2)ta=relAng(c,C,C);
+    else if(goal===4&&gB&&gd<SEE)ta=relAng(c,gB.x,gB.y);
     else if(goal===3&&thr){ta=relAng(c,om.x,om.y)+1;if(ta>1)ta-=2}
     const tr=c.kind?.14:.18;
     c.a+=ta===null?gauss()*.06:clamp(ta*Math.PI,-tr,tr);c.goal=ta===null?-1:goal;
-    const sp=(o[4]+1)*(c.kind?1.4:1.25*ST_SP[cs]);
+    c.sig=o[6];if(ta!==null&&!c.kind){c.gc=c.gc||[0,0,0,0,0];c.gc[goal]++}
+    const sp=(o[5]+1)*(c.kind?1.4:1.25*ST_SP[cs]);
     c.vx=(c.vx||0)*.8+Math.cos(c.a)*sp*.2;c.vy=(c.vy||0)*.8+Math.sin(c.a)*sp*.2;
     c.x+=c.vx;c.y+=c.vy;
     const dc=Math.hypot(c.x-C,c.y-C);
@@ -233,7 +256,8 @@ function step(){
     const dT=(T-.25)*.006;c.warm=Math.min(1,c.warm+(dT<0?dT*cold:dT));
     if(c.kind){c.dig--;if(f&&fd<16+rad(f)&&c.dig<=0&&!f.dead){f.dead=1;die(f);nPrey--;c.food=Math.min(1,c.food+.5);c.ate++;c.dig=120}}
     else if(f&&f.g){if(fd<rad(c)+rad(f)&&!f.dead){f.dead=1;die(f);nPrey--;c.food=Math.min(1,c.food+.5);c.ate++}}
-    else if(f&&fd<14&&!f.eaten){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++;ate=true}
+    else if(f&&fd<14&&!f.eaten){const nf=c.food+.4;c.food=Math.min(1,nf);c.fat=Math.min(1,(c.fat||0)+Math.max(0,nf-1)*.8);f.eaten=1;c.ate++;ate=true}
+    if(c.food<.3&&c.fat>0){const t=Math.min(c.fat,.004);c.fat-=t;c.food+=t}
     learn(c);
     c.age++;c.cd--;
     if(!c.lim)c.lim=6000+rnd()*4000;
@@ -248,8 +272,12 @@ function step(){
   }
   if(ate)S.food=S.food.filter(q=>!q.eaten);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y;if(dx>46||dx<-46||dy>46||dy<-46)continue;
-    const d=Math.hypot(dx,dy)||1,rr=rad(a)+rad(b);if(d<rr){const m=(rr-d)*.25/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
+    const d=Math.hypot(dx,dy)||1,rr=rad(a)+rad(b);
+    if(d<rr+6&&!a.kind&&!b.kind){const hd=Math.abs(((a.hue-b.hue+540)%360)-180);if(hd<20){const tf=(a.food-b.food)*.02,tw=(a.water-b.water)*.02;a.food-=tf;b.food+=tf;a.water-=tw;b.water+=tw}}
+    if(d<rr){const m=(rr-d)*.25/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
   for(const q of L)if(!q.kind&&!q.dead&&stage(q)>S.maxSt){S.maxSt=stage(q);stgMsg='Новая стадия: '+ST_N[S.maxSt];stgT=performance.now()}
+  for(let i=S.big.length-1;i>=0;i--){const B=S.big[i];if(B.n>=3){for(const q of B.at){q.food=Math.min(1,q.food+.6);q.ate+=3;q.hunts=(q.hunts||0)+1}
+    S.rings.push({x:B.x,y:B.y,t:0,hue:270});S.big.splice(i,1);S.bigT=S.t+1500;S.giants++}}
   S.cells=L.filter(c=>!c.dead&&(predOn||!c.kind)).concat(born);
   while(nPrey<MINP){spawn(0);nPrey++}
   if(predOn)while(nPred<3){spawn(1);nPred++}
@@ -326,6 +354,13 @@ function drawWorld(){
     for(let i=0;i<3;i++){const ga=fs+i*2.094,cx=x+Math.cos(ga)*fr*.75,cy=y+Math.sin(ga)*fr*.75;
       ctx.beginPath();ctx.arc(cx,cy,fr*.8,0,6.283);ctx.fillStyle='rgba(105,190,65,.6)';ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle='rgba(205,245,150,.85)';ctx.stroke();
       ctx.beginPath();ctx.arc(cx,cy,fr*.28,0,6.283);ctx.fillStyle='rgba(35,85,25,.75)';ctx.fill()}}
+  for(const B of S.big){const br=34*scale,bxp=X(B.x),byp=Y(B.y),N=16;
+    blob(ctx,N,i=>{const g=i/N*6.283,rr=br*(1+.18*Math.sin(tm*.04+i*1.7+B.id)+.08*Math.sin(i*3+B.id));return[bxp+Math.cos(g)*rr,byp+Math.sin(g)*rr]});
+    const gg=ctx.createRadialGradient(bxp-br*.3,byp-br*.3,br*.1,bxp,byp,br*1.1);gg.addColorStop(0,'rgba(220,200,255,.55)');gg.addColorStop(1,'rgba(150,100,230,.45)');
+    ctx.fillStyle=gg;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(225,205,255,.85)';ctx.stroke();
+    for(let i=0;i<7;i++){const ga=B.id+i*.9,gr=br*(.2+.09*i);ctx.beginPath();ctx.arc(bxp+Math.cos(ga)*gr,byp+Math.sin(ga)*gr,br*.08,0,6.283);ctx.fillStyle='rgba(90,50,150,.5)';ctx.fill()}
+    ctx.beginPath();ctx.arc(bxp,byp,br*.3,0,6.283);ctx.fillStyle='rgba(70,30,120,.75)';ctx.fill();
+    ctx.fillStyle='rgba(230,215,255,.9)';ctx.fillText('гигант'+(B.n?' · '+B.n+'/3':''),bxp,byp+br+14)}
   for(const g of S.rings){const k=g.t/40;ctx.beginPath();ctx.arc(X(g.x),Y(g.y),(6+k*18)*scale+2,0,6.283);ctx.strokeStyle=hsl(g.hue,40,70,.5*(1-k));ctx.lineWidth=1.5;ctx.stroke()}
   const sc0=sel&&S.cells.find(c=>c.id===sel);
   if(sc0&&sc0.tf&&!sc0.tf.dead){ctx.beginPath();ctx.moveTo(X(sc0.x),Y(sc0.y));ctx.lineTo(X(sc0.tf.x),Y(sc0.tf.y));ctx.setLineDash([3,4]);ctx.strokeStyle=sc0.kind?'rgba(255,93,115,.7)':'rgba(143,220,90,.6)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
@@ -333,6 +368,7 @@ function drawWorld(){
   for(const c of S.cells){
     const hp=Math.min(c.food,c.water,c.warm),h=c.hue,id=c.id,st=stage(c),cr=cr0*rad(c)/11;
     const x=X(c.px===undefined?c.x:c.px+(c.x-c.px)*k),y=Y(c.py===undefined?c.y:c.py+(c.y-c.py)*k),a=c.pa===undefined?c.a:c.pa+(c.a-c.pa)*k;
+    if(!c.kind&&Math.abs(c.sig||0)>.3){const gl=ctx.createRadialGradient(x,y,cr*.6,x,y,cr*2.3),cc=c.sig>0?'255,226,122':'110,220,255';gl.addColorStop(0,`rgba(${cc},${(Math.abs(c.sig)-.3)*.7})`);gl.addColorStop(1,`rgba(${cc},0)`);ctx.fillStyle=gl;ctx.beginPath();ctx.arc(x,y,cr*2.3,0,6.283);ctx.fill()}
     ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.4+.6*clamp(hp*2,0,1);
     ctx.beginPath();ctx.moveTo(-cr*.95,0);
     for(let i=1;i<=7;i++)ctx.lineTo(-cr*.95-i*cr*.28,Math.sin(tm*.28+id+i*.9)*cr*.26*(i/7+.25));
@@ -371,7 +407,7 @@ function layout(g,x0,x2,top,bot){
   return pos;
 }
 const COL={};
-function cols(){if(!COL.ok){const st=getComputedStyle(document.documentElement);for(const k of['--pos','--neg','--ink','--mute','--food','--water','--heat'])COL[k]=st.getPropertyValue(k).trim();COL.ok=1}return COL}
+function cols(){if(!COL.ok){const st=getComputedStyle(document.documentElement);for(const k of['--pos','--neg','--ink','--mute','--food','--water','--heat','--sig','--big'])COL[k]=st.getPropertyValue(k).trim();COL.ok=1}return COL}
 function drawBrain(c){
   const r=bc.getBoundingClientRect(),W=r.width,H=r.height;bx.clearRect(0,0,W,H);
   if(!c)return;cols();
@@ -400,8 +436,9 @@ function drawBrain(c){
   bx.textAlign='left';
   for(let k=0;k<NO;k++){
     const y=pos[NI+k][1],on=k===c.goal,col=COL[OUT_C[k]],lab=c.kind&&!k?'к жертве':OUT_L[k];
-    if(k<4){node(x2,y,Math.max(0,ao[k]),on?13:10,col);if(on){bx.beginPath();bx.arc(x2,y,17,0,6.283);bx.lineWidth=2;bx.strokeStyle='#fff';bx.stroke()}
+    if(k<NG){node(x2,y,Math.max(0,ao[k]),on?13:10,col);if(on){bx.beginPath();bx.arc(x2,y,17,0,6.283);bx.lineWidth=2;bx.strokeStyle='#fff';bx.stroke()}
       bx.font=(on?'600 ':'')+'13px Onest,system-ui,sans-serif';bx.fillStyle=on?'#fff':MUTE;bx.fillText(lab,x2+22,y)}
+    else if(k===6){const v=ao[k];node(x2,y,v,11,v>0?COL['--sig']:'#6edcff');bx.font='13px Onest,system-ui,sans-serif';bx.fillStyle=INK;bx.fillText(lab,x2+22,y-8);bx.fillStyle=MUTE;bx.fillText(Math.abs(v)<.3?'тихо':v>0?'жёлтый':'голубой',x2+22,y+9)}
     else{const v=(ao[k]+1)/2;bx.beginPath();bx.arc(x2,y,13,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.3)';bx.stroke();
       bx.beginPath();bx.arc(x2,y,10,-Math.PI/2,-Math.PI/2+v*6.283);bx.lineWidth=5;bx.strokeStyle=COL['--heat'];bx.stroke();
       bx.font='13px Onest,system-ui,sans-serif';bx.fillStyle=INK;bx.fillText(lab,x2+22,y-8);bx.fillStyle=MUTE;bx.fillText(Math.round(v*100)+'%',x2+22,y+9)}
@@ -436,21 +473,38 @@ function drawSpark(){
 }
 const pct=v=>Math.round(clamp(v,0,1)*100),num=v=>v?v.toLocaleString('ru-RU'):'—';
 const setT=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+const roleOf=c=>{const g=c.gc;if(!g)return '';let m=0,k=-1,t=0;for(let i=0;i<5;i++){t+=g[i];if(g[i]>m){m=g[i];k=i}}return t>200?ROLE[k]:''};
+let socT=0;
+function social(){
+  if(performance.now()-socT<700)return;socT=performance.now();cols();
+  const sit=[['когда еда рядом',c=>c.act.i[0]>.6],['когда хищник рядом',c=>c.act.i[7]>.3],['когда гигант рядом',c=>c.act.i[11]>.5],['когда всё спокойно',c=>c.act.i[0]<.3&&c.act.i[7]<.1&&c.act.i[11]<.3]];
+  const pr=S.cells.filter(c=>!c.kind),av=sit.map(([n,f])=>{const g=pr.filter(f);return g.length>=3?g.reduce((a,c)=>a+(c.sig||0),0)/g.length:null});
+  const vals=av.filter(v=>v!==null),spread=vals.length>1?Math.max(...vals)-Math.min(...vals):0;
+  $('lang').innerHTML=sit.map(([n],i)=>{const v=av[i];if(v===null)return `<div class="lr"><span>${n}</span><span>мало данных</span></div>`;
+    const col=Math.abs(v)<.15?'#5a4b3a':v>0?COL['--sig']:'#6edcff';return `<div class="lr"><span>${n}</span><span style="display:flex;align-items:center;gap:8px"><i style="width:${Math.round(10+Math.abs(v)*90)}%;background:${col}"></i>${Math.abs(v)<.15?'тихо':v>0?'жёлтый':'голубой'}</span></div>`}).join('');
+  setT('lgSum',spread>.4?'сигналы что-то значат!':spread>.2?'появляются различия':'пока шум');
+  const tot=[0,0,0,0,0];let n=0;for(const c of pr){const r=roleOf(c);if(r){tot[ROLE.indexOf(r)]++;n++}}
+  const RC=[COL['--food'],COL['--water'],COL['--heat'],COL['--neg'],COL['--big']];
+  $('roles').innerHTML=n?tot.map((v,i)=>`<i style="width:${v/n*100}%;background:${RC[i]}"></i>`).join(''):'';
+  $('roleL').innerHTML=ROLE.map((r,i)=>`<span><i style="background:${RC[i]}"></i>${r} ${n?Math.round(tot[i]/n*100):0}%</span>`).join('');
+  setT('gSum',`гигантов съедено: ${S.giants}`);
+}
 function panel(c){
+  social();
   let nn=0,nc=0,np=0,gen=1,big=S.rec.brain;
   for(const q of S.cells){if(q.kind)continue;np++;nn+=q.g.n.length;nc+=q.g.c.length;if(q.gen>gen)gen=q.gen;if(q.g.c.length>big)big=q.g.c.length}
   S.rec.brain=big;
-  setT('sPop',''+np);setT('sGen',''+gen+' · '+ST_N[S.maxSt]);setT('sDiff',Math.round(S.diff*100)+'%');
+  setT('sPop',''+np);setT('sGen',''+gen+' · '+ST_N[S.maxSt]);setT('sDiff',Math.round(S.diff*100)+'%');{const w=winter();setT('sSea',w>.66?'зима':w<.33?'лето':(Math.sin(2*Math.PI*S.t/SEASON)>0?'осень':'весна'))}
   setT('sBrain',np?`в среднем ${(nn/np).toFixed(1)} нейр., ${Math.round(nc/np)} связей`:'');
   setT('rLife',S.rec.life?num(S.rec.life)+' шагов':'—');setT('rAte',num(S.rec.ate));setT('rKids',num(S.rec.kids));setT('rBrain',big?big+' связей':'—');
   if(!c)return;
   $('wDot').style.background=hsl(c.hue,65,58);
   setT('wName',(c.kind?'Хищник №':'Клетка №')+c.id);
-  setT('wInfo',`${c.kind?'хищник':ST_N[stage(c)]} · поколение ${c.gen} · возраст ${c.age} · потомков ${c.kids} · нейронов ${c.g.n.length} · связей ${c.g.c.length}`);
+  setT('wInfo',`${c.kind?'хищник':ST_N[stage(c)]+(roleOf(c)?' · '+roleOf(c):'')} · поколение ${c.gen} · возраст ${c.age} · потомков ${c.kids} · нейронов ${c.g.n.length} · связей ${c.g.c.length}`);
   const nd=[['голодна',1-c.food],['хочет пить',1-c.water],['мёрзнет',1-c.warm]].sort((p,q)=>q[1]-p[1])[0];
-  const go=c.act.o[4]<-.7?'почти стоит':c.goal<0?'плывёт без цели':c.kind&&!c.goal?'гонится за жертвой':GOAL[c.goal];
+  const go=c.act.o[5]<-.7?'почти стоит':c.goal<0?'плывёт без цели':c.kind&&!c.goal?'гонится за жертвой':GOAL[c.goal];
   setT('wNow','Сейчас: '+(c.act.i[7]>.5?'рядом хищник':nd[1]>.4?nd[0]:'всё в норме')+' · '+go);
-  [['mF','vF',c.food],['mW','vW',c.water],['mT','vT',c.warm]].forEach(([m,v,x])=>{$(m).style.width=pct(x)+'%';setT(v,pct(x)+'%')});
+  [['mF','vF',c.food],['mW','vW',c.water],['mT','vT',c.warm],['mZ','vZ',c.fat||0]].forEach(([m,v,x])=>{$(m).style.width=pct(x)+'%';setT(v,pct(x)+'%')});
 }
 const oldest=()=>S.cells.reduce((m,q)=>q.kind?m:!m||q.age>m.age?q:m,null);
 function pick(){
@@ -461,12 +515,12 @@ function pick(){
 }
 
 // ---------- save / load ----------
-const pack=()=>({maxSt:S.maxSt,cfg:{foodN,coldK,mutS,predOn,autoOn},t:S.t,nextId:S.nextId,nextNode:S.nextNode,diff:S.diff,rec:S.rec,eras:S.eras,hist:S.hist,hof:S.hof,hofP:S.hofP,
-  cells:S.cells.map(({st,id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})=>({st,id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})),food:S.food.map(f=>({x:f.x,y:f.y,s:f.s}))});
+const pack=()=>({big:S.big.map(B=>({x:B.x,y:B.y,a:B.a,id:B.id})),bigT:S.bigT,giants:S.giants,maxSt:S.maxSt,cfg:{foodN,coldK,mutS,predOn,autoOn},t:S.t,nextId:S.nextId,nextNode:S.nextNode,diff:S.diff,rec:S.rec,eras:S.eras,hist:S.hist,hof:S.hof,hofP:S.hofP,
+  cells:S.cells.map(({sig,fat,gc,st,id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})=>({sig,fat,gc,st,id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})),food:S.food.map(f=>({x:f.x,y:f.y,s:f.s}))});
 function unpack(d){
   if(!d||!Array.isArray(d.cells)||!d.cells.length||!d.cells[0].g)return false;
   if(d.cfg){foodN=+d.cfg.foodN||90;coldK=+d.cfg.coldK||1;mutS=+d.cfg.mutS||.35;predOn=d.cfg.predOn!==false;autoOn=d.cfg.autoOn!==false}
-  S=fresh();Object.assign(S,{maxSt:d.maxSt|0,t:d.t|0,nextId:d.nextId|0,nextNode:d.nextNode||HID,diff:+d.diff||0,rec:d.rec||S.rec,eras:d.eras||[],hist:d.hist||[],hof:d.hof||[],hofP:d.hofP||[],food:d.food||[]});
+  S=fresh();Object.assign(S,{big:d.big||[],bigT:d.bigT|0,giants:d.giants|0,maxSt:d.maxSt|0,t:d.t|0,nextId:d.nextId|0,nextNode:d.nextNode||HID,diff:+d.diff||0,rec:d.rec||S.rec,eras:d.eras||[],hist:d.hist||[],hof:d.hof||[],hofP:d.hofP||[],food:d.food||[]});
   S.cells=d.cells.map(c=>Object.assign(c,{v:{},act:{i:new Array(NI).fill(0),o:new Array(NO).fill(0)},goal:-1,tf:null}));
   return true;
 }
