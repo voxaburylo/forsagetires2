@@ -40,7 +40,7 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .bar{height:8px;border-radius:4px;background:#2b241c;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;transition:width .2s linear}
 .m span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.fig{position:relative;flex:1 1 300px;min-height:300px}
+.fig{position:relative;flex:none;height:380px}
 .now{margin:0;font-size:15px;font-weight:600}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .legend{font-size:13px;color:var(--mute);margin:0}
@@ -52,12 +52,20 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 .lg{display:inline-flex;align-items:center;gap:6px}
 .lg i{width:10px;height:10px;border-radius:50%}
 .set{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:0 10px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
-.set input{width:100%;height:36px;accent-color:var(--heat);margin:0}
+.set input[type=range]{width:100%;height:36px;accent-color:var(--heat);margin:0}
+.ck{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:40px;color:var(--ink);font-size:14px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--heat);margin:0}
+.eras{position:relative;height:120px}
+.eras canvas{position:absolute;inset:0;width:100%;height:100%}
+.rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rec div{background:#251f18;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.rec b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.rec span{font-size:13px;color:var(--mute)}
 @media(max-width:760px){
 .app{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
 .world{height:min(100vw,64svh)}
 .side{border-left:0;border-top:1px solid var(--line);overflow:visible}
-.fig{flex:none;height:400px}
+.fig{height:420px}
 .btns{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.bar i,.hint{transition:none}}
@@ -67,8 +75,8 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="app">
 <header>
 <h1>Эволюция клеток</h1>
-<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span></div>
-<div class="btns"><button id="bSpeed" type="button" aria-label="Скорость">×¼</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
+<div class="stats"><span>живых <b id="sPop">0</b></span><span>поколение <b id="sGen">1</b></span><span>сложность <b id="sDiff">0%</b></span><span class="lg"><i style="background:var(--heat)"></i>тепло</span><span class="lg"><i style="background:var(--water)"></i>вода</span><span class="lg"><i style="background:var(--food)"></i>еда</span><span class="lg"><i style="background:var(--neg)"></i>хищник</span></div>
+<div class="btns"><button id="bFF" type="button">Перемотка</button><button id="bSpeed" type="button" aria-label="Скорость">×¼</button><button id="bReset" type="button" aria-label="Начать заново">Заново</button></div>
 </header>
 <div class="world" id="world"><canvas id="cv"></canvas><div class="hint" id="hint">Нажми на клетку — приблизить и увидеть её мозг</div></div>
 <aside class="side">
@@ -80,134 +88,179 @@ button:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
 <div class="m"><span>Тепло</span><div class="bar"><i id="mT" style="background:var(--heat)"></i></div><span id="vT"></span></div>
 </div>
 <div class="fig"><canvas id="brain"></canvas></div>
-<p class="legend">Бегущие точки — сигнал идёт от чувств (слева) к действиям (справа). <em style="color:var(--pos)">Синие</em> связи усиливают, <em style="color:var(--neg)">красные</em> гасят. <em style="color:#fff">Белая вспышка</em> — связь только что изменилась: клетка учится на своём опыте. «↔» — цель слева или справа.</p>
+<p class="legend">Слева — что клетка чувствует, справа — чего она хочет. Побеждает самое сильное желание (обведено белым). <em style="color:var(--pos)">Синие</em> связи усиливают, <em style="color:var(--neg)">красные</em> гасят. <em style="color:#fff">Белая вспышка</em> — связь изменилась при жизни. Нейроны посередине появляются сами, через мутации.</p>
+<div><div class="sl"><span>Мозг чемпиона по поколениям</span><b id="sBrain"></b></div><div class="eras"><canvas id="eras"></canvas></div></div>
+<div class="rec">
+<div><b id="rLife">—</b><span>самая долгая жизнь</span></div>
+<div><b id="rAte">—</b><span>больше всего съел</span></div>
+<div><b id="rKids">—</b><span>больше всего потомков</span></div>
+<div><b id="rBrain">—</b><span>самый большой мозг</span></div>
+</div>
 <div><div class="sl"><span>Сколько в среднем живут</span><b id="sLife">—</b></div><div class="spark"><canvas id="spark"></canvas></div></div>
 <div class="set">
 <label for="rFood">Еды в мире</label><input type="range" id="rFood" min="30" max="160" step="5">
 <label for="rCold">Холод</label><input type="range" id="rCold" min="0.4" max="2.5" step="0.1">
 <label for="rMut">Мутации</label><input type="range" id="rMut" min="0.05" max="0.9" step="0.05">
+<label class="ck"><input type="checkbox" id="cPred"> Хищники</label>
+<label class="ck"><input type="checkbox" id="cAuto"> Мир усложняется сам</label>
 </div>
 </aside>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
-const C=500,R=480,NI=10,NH=6,NO=2,MAXP=100,MINP=30,SEE=300;
-let foodN=90,coldK=1,mutS=.35;
-const IN_L=['еда ↔','еда близко','вода ↔','вода близко','тепло ↔','тепло близко','голод','жажда','холод','всегда 1'];
-const CAT=['--food','--food','--water','--water','--heat','--heat','--food','--water','--heat','--mute'];
-let LR=.06;
-const OUT_L=['поворот','скорость'];
-const KEY='cells-evo-v3';
+const C=500,R=480,NI=10,NO=5,HID=100,MAXP=100,MINP=30,MAXPR=10,SEE=300;
+let INIT=4,PA=.3,PS=.08;let foodN=90,coldK=1,mutS=.35,predOn=true,autoOn=true,LR=.03;
+const IN_L=['еда близко','вода близко','тепло близко','голод','жажда','холод','сосед близко','хищник близко','стенка близко','всегда 1'];
+const CAT=['--food','--water','--heat','--food','--water','--heat','--mute','--neg','--mute','--mute'];
+const OUT_L=['к еде','к воде','к теплу','убегать','скорость'],OUT_C=['--food','--water','--heat','--neg','--ink'];
+const GOAL=['плывёт к еде','плывёт к воде','плывёт к теплу','убегает от хищника'];
+const KEY='cells-evo-v5';
 const rnd=Math.random;
 const gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const newBrain=()=>({w1:Array.from({length:NH*NI},()=>gauss()*.9),w2:Array.from({length:NO*NH},()=>gauss()*.9),b2:Array.from({length:NO},()=>gauss()*.3)});
-const mutArr=a=>a.map(w=>rnd()<.01?gauss():rnd()<.2?clamp(w+gauss()*mutS,-4,4):w);
-const mutate=b=>({w1:mutArr(b.w1),w2:mutArr(b.w2),b2:mutArr(b.b2)});
+const ri=n=>Math.floor(rnd()*n);
 
+// ---------- genome: a brain that starts almost empty and grows by mutation ----------
 let S;
-function fresh(){return{t:0,nextId:1,cells:[],food:[],hof:[],hist:[],win:[],rings:[]}}
-function makeCell(brain,x,y,gen,hue){
-  return{id:S.nextId++,x,y,a:rnd()*6.283,b:brain,food:.8,water:.8,warm:.8,age:0,gen,kids:0,ate:0,hue,cd:200,act:{i:new Array(NI).fill(0),h:new Array(NH).fill(0),o:[0,0]},tf:null};
+const newGenome=()=>{const c=[];while(c.length<INIT){const f=ri(NI),t=NI+ri(NO);if(!c.some(q=>q.f===f&&q.t===t))c.push({f,t,w:gauss()})}return{n:[],c}};
+const cloneG=g=>({n:g.n.slice(),c:g.c.map(q=>({f:q.f,t:q.t,w:q.w}))});
+function mutate(g0){
+  const g=cloneG(g0);
+  for(const q of g.c){if(rnd()<.01)q.w=gauss();else if(rnd()<.25)q.w=clamp(q.w+gauss()*mutS,-4,4)}
+  if(rnd()<PA&&g.c.length<60){
+    const src=[...Array(NI).keys(),...g.n],dst=[...g.n,...OUT_L.map((v,k)=>NI+k)],f=src[ri(src.length)],t=dst[ri(dst.length)];
+    if(!g.c.some(q=>q.f===f&&q.t===t))g.c.push({f,t,w:gauss()*.8});
+  }
+  if(rnd()<PS&&g.n.length<12&&g.c.length){
+    const k=ri(g.c.length),q=g.c[k],id=S.nextNode++;
+    if(q.f!==q.t){g.c.splice(k,1);g.n.push(id);g.c.push({f:q.f,t:id,w:1},{f:id,t:q.t,w:q.w})}
+  }
+  if(rnd()<.05&&g.c.length>2)g.c.splice(ri(g.c.length),1);
+  for(let pass=0;pass<2;pass++)g.n=g.n.filter(id=>{
+    const ok=g.c.some(q=>q.t===id&&q.f!==id)&&g.c.some(q=>q.f===id&&q.t!==id);
+    if(!ok)g.c=g.c.filter(q=>q.f!==id&&q.t!==id);return ok});
+  return g;
 }
-function spawn(){
-  const r=80+rnd()*200,a=rnd()*6.283;
-  let br,gen=1,hue=rnd()*360;
-  if(S.hof.length&&rnd()<.9){const h=S.hof[Math.floor(rnd()*S.hof.length)];br=mutate(h.b);gen=h.gen+1;hue=(h.hue+gauss()*10+360)%360}else br=newBrain();
-  S.cells.push(makeCell(br,C+Math.cos(a)*r,C+Math.sin(a)*r,gen,hue));
+
+function fresh(){return{t:0,nextId:1,nextNode:HID,cells:[],food:[],hof:[],hofP:[],hist:[],win:[],rings:[],eras:[],diff:0,rec:{life:0,ate:0,kids:0,brain:0}}}
+function makeCell(g,x,y,gen,hue,kind){
+  return{id:S.nextId++,kind,x,y,a:rnd()*6.283,g,food:.8,water:.8,warm:.8,age:0,gen,kids:0,ate:0,hue,cd:200,dig:0,v:{},act:{i:new Array(NI).fill(0),o:new Array(NO).fill(0)},goal:-1,tf:null};
 }
-function reset(){S=fresh();for(let i=0;i<40;i++)spawn();for(let i=0;i<foodN;i++)addFood();sel=null;follow=true}
+function spawn(kind){
+  const r=80+rnd()*200,a=rnd()*6.283,hof=kind?S.hofP:S.hof;
+  let g,gen=1,hue=kind?(345+rnd()*25)%360:70+rnd()*230;
+  if(hof.length&&rnd()<.9){const h=hof[ri(hof.length)];g=mutate(h.g);gen=h.gen+1;hue=kind?hue:(h.hue+gauss()*10+360)%360}else g=newGenome();
+  S.cells.push(makeCell(g,C+Math.cos(a)*r,C+Math.sin(a)*r,gen,hue,kind));
+}
+function reset(){S=fresh();for(let i=0;i<40;i++)spawn(0);for(let i=0;i<foodN;i++)addFood();sel=null;follow=true}
 function addFood(){const r=270+rnd()*190,a=rnd()*6.283;S.food.push({x:C+Math.cos(a)*r,y:C+Math.sin(a)*r,s:rnd()*6.283})}
 const ponds=()=>[0,1,2].map(k=>{const a=k*2.094+S.t*.00015;return{x:C+Math.cos(a)*230,y:C+Math.sin(a)*230,r:58,k}});
 const temp=(x,y)=>{const d=Math.hypot(x-C,y-C);return Math.exp(-((d/230)**2))};
 const relAng=(c,tx,ty)=>{let d=Math.atan2(ty-c.y,tx-c.x)-c.a;d=Math.atan2(Math.sin(d),Math.cos(d));return d/Math.PI};
 
 function think(c,inp){
-  const h=c.act.h,o=c.act.o,b=c.b;
-  if(!c.e2){c.e2=new Array(NO*NH).fill(0);c.fl=new Array(NO*NH).fill(0);c.rb=0;c.learn=0}
-  for(let j=0;j<NH;j++){let s=0;for(let i=0;i<NI;i++)s+=b.w1[j*NI+i]*inp[i];h[j]=Math.tanh(s)}
-  for(let k=0;k<NO;k++){
-    let s=b.b2[k];for(let j=0;j<NH;j++)s+=b.w2[k*NH+j]*h[j];
-    const xi=LR?gauss()*.12:0;o[k]=Math.tanh(s+xi);
-    for(let j=0;j<NH;j++){const q=k*NH+j;c.e2[q]=.96*c.e2[q]+xi*h[j]}
-  }
-  c.act.i=inp;return o;
+  const g=c.g,v=c.v,nv={},hs={},so=new Array(NO).fill(0),o=c.act.o,n=g.c.length;
+  if(!c.el||c.el.length!==n){c.el=new Array(n).fill(0);c.fl=new Array(n).fill(0);c.rb=c.rb||0}
+  for(const q of g.c)if(q.t>=HID)hs[q.t]=(hs[q.t]||0)+q.w*(q.f<NI?inp[q.f]:(v[q.f]||0));
+  for(const id of g.n)nv[id]=Math.tanh(hs[id]||0);
+  const xi=so.map(()=>LR?gauss()*.12:0);
+  for(let k=0;k<n;k++){const q=g.c[k];if(q.t<HID){const src=q.f<NI?inp[q.f]:nv[q.f]||0;so[q.t-NI]+=q.w*src;c.el[k]=.96*c.el[k]+xi[q.t-NI]*src}}
+  for(let k=0;k<NO;k++)o[k]=Math.tanh(so[k]+xi[k]);
+  c.v=nv;c.act.i=inp;return o;
 }
 // lifetime learning: links that were active just before things got better grow stronger
 function learn(c){
   const wb=c.food+c.water+c.warm;
   if(c.lw!==undefined){
     const r=wb-c.lw,adv=r-c.rb;c.rb+=.02*(r-c.rb);
-    for(let q=0;q<NO*NH;q++){
-      c.fl[q]*=.97;const d=LR*adv*c.e2[q];
-      if(d>1e-4||d<-1e-4){c.b.w2[q]=clamp(c.b.w2[q]+d,-4,4);c.learn+=Math.abs(d);c.fl[q]=Math.min(1,c.fl[q]+Math.abs(d)*120)}
+    for(let k=0;k<c.g.c.length;k++){
+      c.fl[k]*=.97;const q=c.g.c[k];if(q.t>=HID)continue;const d=LR*adv*c.el[k];
+      if(d>1e-4||d<-1e-4){q.w=clamp(q.w+d,-4,4);c.fl[k]=Math.min(1,c.fl[k]+Math.abs(d)*120)}
     }
   }
   c.lw=wb;
 }
 function die(c){
-  S.win.push(c.age);S.rings.push({x:c.x,y:c.y,t:0,hue:c.hue});if(S.rings.length>60)S.rings.shift();
-  const score=c.age+c.kids*400+c.ate*120;
-  S.hof.push({b:c.b,score,gen:c.gen,hue:c.hue});S.hof.sort((p,q)=>q.score-p.score);if(S.hof.length>10)S.hof.length=10;
+  S.rings.push({x:c.x,y:c.y,t:0,hue:c.hue});if(S.rings.length>60)S.rings.shift();
+  const hof=c.kind?S.hofP:S.hof;
+  if(!c.kind){S.win.push(c.age);const r=S.rec;r.life=Math.max(r.life,c.age);r.ate=Math.max(r.ate,c.ate);r.kids=Math.max(r.kids,c.kids)}
+  hof.push({g:c.g,score:c.age+c.kids*400+c.ate*120,gen:c.gen,hue:c.hue});hof.sort((p,q)=>q.score-p.score);if(hof.length>10)hof.length=10;
 }
 function step(){
   S.t++;
-  const P=ponds();
-  if(S.food.length<foodN&&rnd()<.35)addFood();
+  const P=ponds(),effFood=Math.round(foodN*(1-.6*S.diff)),cold=coldK*(1+S.diff);
+  if(S.food.length<effFood&&rnd()<.35)addFood();
   for(const f of S.food){f.x+=(rnd()-.5)*.5;f.y+=(rnd()-.5)*.5}
-  const born=[];
-  for(const c of S.cells){
+  const L=S.cells,born=[];let nPrey=0,nPred=0,ate=false;
+  for(const c of L)c.kind?nPred++:nPrey++;
+  for(const c of L){
+    if(c.dead)continue;
+    let sd=1e9,sm=null,od=1e9,om=null;
+    for(const q of L){if(q===c||q.dead)continue;const d=(q.x-c.x)**2+(q.y-c.y)**2;if(q.kind===c.kind){if(d<sd){sd=d;sm=q}}else if(d<od){od=d;om=q}}
+    sd=Math.sqrt(sd);od=Math.sqrt(od);
     let fd=1e9,f=null;
-    for(const q of S.food){const d=(q.x-c.x)**2+(q.y-c.y)**2;if(d<fd){fd=d;f=q}}
-    fd=Math.sqrt(fd);if(fd>SEE)f=null;
+    if(c.kind){if(om&&od<SEE){f=om;fd=od}}
+    else{for(const q of S.food){const d=(q.x-c.x)**2+(q.y-c.y)**2;if(d<fd){fd=d;f=q}}fd=Math.sqrt(fd);if(fd>SEE)f=null}
     let pd=1e9,p=null;for(const q of P){const d=Math.hypot(q.x-c.x,q.y-c.y)-q.r;if(d<pd){pd=d;p=q}}
-    const T=temp(c.x,c.y);
-    const inp=[f?relAng(c,f.x,f.y):0,f?1-fd/SEE:0,relAng(c,p.x,p.y),pd<0?1:Math.max(0,1-pd/400),relAng(c,C,C),T,1-c.food,1-c.water,1-c.warm,1];
+    const T=temp(c.x,c.y),dc0=Math.hypot(c.x-C,c.y-C),thr=!c.kind&&om&&od<250,nb=sm&&sd<150;
+    const inp=[f?1-fd/SEE:0,pd<0?1:Math.max(0,1-pd/400),T,1-c.food,1-c.water,1-c.warm,nb?1-sd/150:0,thr?1-od/250:0,Math.max(0,1-(R-dc0)/80),1];
     const o=think(c,inp);
-    c.px=c.x;c.py=c.y;c.pa=c.a;
-    c.tf=f;
-    c.a+=o[0]*.18;
-    const sp=(o[1]+1)*1.25;
+    c.px=c.x;c.py=c.y;c.pa=c.a;c.tf=f;
+    // the brain picks what it wants most; the body steers there
+    let goal=-1,best=.05;for(let k=0;k<4;k++)if(o[k]>best){best=o[k];goal=k}
+    let ta=null;
+    if(goal===0&&f)ta=relAng(c,f.x,f.y);else if(goal===1)ta=relAng(c,p.x,p.y);else if(goal===2)ta=relAng(c,C,C);
+    else if(goal===3&&thr){ta=relAng(c,om.x,om.y)+1;if(ta>1)ta-=2}
+    const tr=c.kind?.14:.18;
+    c.a+=ta===null?gauss()*.06:clamp(ta*Math.PI,-tr,tr);c.goal=ta===null?-1:goal;
+    const sp=(o[4]+1)*(c.kind?1.4:1.25);
     c.vx=(c.vx||0)*.8+Math.cos(c.a)*sp*.2;c.vy=(c.vy||0)*.8+Math.sin(c.a)*sp*.2;
     c.x+=c.vx;c.y+=c.vy;
     const dc=Math.hypot(c.x-C,c.y-C);
     if(dc>R-8){const k=(R-8)/dc;c.x=C+(c.x-C)*k;c.y=C+(c.y-C)*k;c.a+=Math.PI*.5;c.vx*=.3;c.vy*=.3}
-    c.food-=.0005+sp*.0002;
+    c.food-=c.kind?.00035+sp*.00012:.0005+sp*.0002+c.g.c.length*.000004;
     c.water-=.0007;if(pd<0)c.water=Math.min(1,c.water+.015);
-    const dT=(T-.25)*.006;c.warm=Math.min(1,c.warm+(dT<0?dT*coldK:dT));
-    if(f&&fd<14){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++}
-    if(f&&f.eaten)S.food=S.food.filter(q=>!q.eaten);
+    const dT=(T-.25)*.006;c.warm=Math.min(1,c.warm+(dT<0?dT*cold:dT));
+    if(c.kind){c.dig--;if(f&&fd<18&&c.dig<=0&&!f.dead){f.dead=1;die(f);nPrey--;c.food=Math.min(1,c.food+.5);c.ate++;c.dig=120}}
+    else if(f&&fd<14&&!f.eaten){c.food=Math.min(1,c.food+.4);f.eaten=1;c.ate++;ate=true}
     learn(c);
     c.age++;c.cd--;
     if(!c.lim)c.lim=6000+rnd()*4000;
-    if(c.food<=0||c.water<=0||c.warm<=0||c.age>c.lim){c.dead=1;die(c);continue}
-    if(c.age>200&&c.cd<=0&&c.food>.5&&c.water>.5&&c.warm>.4&&S.cells.length+born.length<MAXP){
-      c.food-=.3;c.cd=320;c.kids++;
-      const k=makeCell(mutate(c.b),c.x+gauss()*6,c.y+gauss()*6,c.gen+1,(c.hue+gauss()*8+360)%360);
+    if(c.food<=0||c.water<=0||c.warm<=0||c.age>c.lim){c.dead=1;die(c);c.kind?nPred--:nPrey--;continue}
+    const can=c.kind?c.age>300&&c.food>.6&&nPred<MAXPR:c.age>200&&c.food>.5&&nPrey<MAXP;
+    if(can&&c.cd<=0&&c.water>.5&&c.warm>.4){
+      c.food-=c.kind?.35:.3;c.cd=c.kind?600:320;c.kids++;c.kind?nPred++:nPrey++;
+      const k=makeCell(mutate(c.g),c.x+gauss()*6,c.y+gauss()*6,c.gen+1,c.kind?c.hue:(c.hue+gauss()*8+360)%360,c.kind);
       k.food=.55;k.water=c.water;k.warm=c.warm;born.push(k);c.lw=c.food+c.water+c.warm;
     }
   }
-  const L=S.cells;
+  if(ate)S.food=S.food.filter(q=>!q.eaten);
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y;if(dx>22||dx<-22||dy>22||dy<-22)continue;
     const d=Math.hypot(dx,dy)||1;if(d<22){const m=(22-d)*.25/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m}}
-  S.cells=S.cells.filter(c=>!c.dead).concat(born);
-  while(S.cells.length<MINP)spawn();
+  S.cells=L.filter(c=>!c.dead&&(predOn||!c.kind)).concat(born);
+  while(nPrey<MINP){spawn(0);nPrey++}
+  if(predOn)while(nPred<3){spawn(1);nPred++}
   if(S.t%500===0){
     const v=S.win.length?S.win.reduce((a,b)=>a+b,0)/S.win.length:(S.hist.length?S.hist[S.hist.length-1]:0);
     S.hist.push(Math.round(v));if(S.hist.length>140)S.hist.shift();S.win=[];
+    if(!autoOn)S.diff=0;else if(nPrey>=MAXP*.9)S.diff=Math.min(1,S.diff+.03);else if(nPrey<=MINP+8)S.diff=Math.max(0,S.diff-.05);
+  }
+  if(S.t%1500===0){
+    const ch=S.cells.reduce((m,q)=>q.kind?m:!m||q.age>m.age?q:m,null);
+    if(ch){S.eras.push({gen:ch.gen,g:cloneG(ch.g)});if(S.eras.length>40)S.eras=S.eras.filter((e,i)=>i===0||i%2===1)}
   }
 }
 
 // ---------- drawing ----------
-const cv=$('cv'),ctx=cv.getContext('2d'),bc=$('brain'),bx=bc.getContext('2d'),sc=$('spark'),sx=sc.getContext('2d');
-let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,cam={x:C,y:C,z:1},speed=.25,acc=0,lastSave=0,lastSpark=-1;
+const cv=$('cv'),ctx=cv.getContext('2d'),bc=$('brain'),bx=bc.getContext('2d'),sc=$('spark'),sx=sc.getContext('2d'),ec=$('eras'),ex=ec.getContext('2d');
+let DPR=1,scale=1,ox=0,oy=0,bg=null,sel=null,follow=true,cam={x:C,y:C,z:1},speed=.25,acc=0,ff=0,lastSave=0,lastSpark=-1,lastEra=-1;
 function fit(c,g){const r=c.getBoundingClientRect();c.width=Math.max(1,Math.round(r.width*DPR));c.height=Math.max(1,Math.round(r.height*DPR));g.setTransform(DPR,0,0,DPR,0,0);return r}
 function resize(){
   DPR=Math.min(2,window.devicePixelRatio||1);
   const r=fit(cv,ctx);const side=Math.min(r.width,r.height)-16;
   scale=side/1000;ox=(r.width-side)/2;oy=(r.height-side)/2;
-  fit(bc,bx);fit(sc,sx);lastSpark=-1;
+  fit(bc,bx);fit(sc,sx);fit(ec,ex);lastSpark=-1;lastEra=-1;
   bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;
   const g=bg.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
   const X=v=>ox+v*scale;
@@ -218,14 +271,12 @@ function resize(){
   const heat=g.createRadialGradient(X(C),oy+C*scale,0,X(C),oy+C*scale,330*scale);
   heat.addColorStop(0,'rgba(255,170,80,.75)');heat.addColorStop(.25,'rgba(255,130,50,.35)');heat.addColorStop(.6,'rgba(255,110,40,.08)');heat.addColorStop(1,'rgba(255,110,40,0)');
   g.fillStyle=heat;g.fillRect(0,0,r.width,r.height);
-  let s=7;for(let i=0;i<900;i++){s=s*16807%2147483647;const a=s/2147483647*6.283;s=s*16807%2147483647;const d=Math.sqrt(s/2147483647)*R;
-    g.fillStyle='rgba(255,235,200,.035)';g.fillRect(X(C+Math.cos(a)*d),oy+(C+Math.sin(a)*d)*scale,1.2,1.2)}
-  for(let i=0;i<34;i++){s=s*16807%2147483647;const a=s/2147483647*6.283;s=s*16807%2147483647;const d=Math.sqrt(s/2147483647)*R;s=s*16807%2147483647;const br=(8+s/2147483647*34)*scale;
-    const bx0=X(C+Math.cos(a)*d),by0=oy+(C+Math.sin(a)*d)*scale,bl=g.createRadialGradient(bx0,by0,0,bx0,by0,br);
+  let s=7;const nx=()=>{s=s*16807%2147483647;return s/2147483647};
+  for(let i=0;i<900;i++){const a=nx()*6.283,d=Math.sqrt(nx())*R;g.fillStyle='rgba(255,235,200,.035)';g.fillRect(X(C+Math.cos(a)*d),oy+(C+Math.sin(a)*d)*scale,1.2,1.2)}
+  for(let i=0;i<34;i++){const a=nx()*6.283,d=Math.sqrt(nx())*R,br=(8+nx()*34)*scale,bx0=X(C+Math.cos(a)*d),by0=oy+(C+Math.sin(a)*d)*scale,bl=g.createRadialGradient(bx0,by0,0,bx0,by0,br);
     bl.addColorStop(0,'rgba(255,240,215,.07)');bl.addColorStop(.7,'rgba(255,240,215,.035)');bl.addColorStop(1,'rgba(255,240,215,0)');g.fillStyle=bl;g.fillRect(bx0-br,by0-br,br*2,br*2)}
   g.strokeStyle='rgba(255,240,215,.06)';g.lineWidth=1;
-  for(let i=0;i<10;i++){const q=()=>{s=s*16807%2147483647;return ox+s/2147483647*1000*scale},w=()=>{s=s*16807%2147483647;return oy+s/2147483647*1000*scale};
-    const fx=q(),fy=w();g.beginPath();g.moveTo(fx,fy);g.quadraticCurveTo(fx+(q()-fx)*.3,fy+(w()-fy)*.3,fx+(q()-fx)*.25,fy+(w()-fy)*.25);g.stroke()}
+  for(let i=0;i<10;i++){const fx=X(nx()*1000),fy=oy+nx()*1000*scale,L=250*scale;g.beginPath();g.moveTo(fx,fy);g.quadraticCurveTo(fx+(nx()-.5)*L,fy+(nx()-.5)*L,fx+(nx()-.5)*L,fy+(nx()-.5)*L);g.stroke()}
   const vg=g.createRadialGradient(X(C),oy+C*scale,R*scale*.7,X(C),oy+C*scale,R*scale);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
   g.restore();
@@ -233,22 +284,21 @@ function resize(){
   g.beginPath();g.arc(X(C),oy+C*scale,R*scale+5,0,6.283);g.lineWidth=1;g.strokeStyle='rgba(242,233,219,.08)';g.stroke();
 }
 const hsl=(h,s,l,a=1)=>`hsla(${h|0},${s}%,${l}%,${a})`;
+function blob(g,N,pt){let a0=pt(0),a1=pt(1);g.beginPath();g.moveTo((a0[0]+a1[0])/2,(a0[1]+a1[1])/2);
+  for(let i=1;i<=N;i++){const q=pt(i%N),n=pt((i+1)%N);g.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}}
 function drawWorld(){
   const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
-  const tm=performance.now()/16;
+  const tm=performance.now()/16,X=v=>ox+v*scale,Y=v=>oy+v*scale;
   ctx.save();ctx.translate(r.width/2,r.height/2);ctx.scale(cam.z,cam.z);ctx.translate(-(ox+cam.x*scale),-(oy+cam.y*scale));
   ctx.drawImage(bg,0,0,r.width,r.height);
-  const X=v=>ox+v*scale,Y=v=>oy+v*scale;
-  // heat lamp core
-  const pulse=1+Math.sin(S.t*.03)*.06;
+  const pulse=1+Math.sin(tm*.05)*.06;
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(6,16*scale)*pulse,0,6.283);ctx.fillStyle='#ffc06a';ctx.fill();
   ctx.beginPath();ctx.arc(X(C),Y(C),Math.max(3,8*scale),0,6.283);ctx.fillStyle='#fff1cf';ctx.fill();
   ctx.font=(13/cam.z)+'px Onest,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='rgba(255,225,180,.85)';ctx.fillText('тепло',X(C),Y(C)+Math.max(6,16*scale)+14);
   for(const p of ponds()){
-    const pr=p.r*scale,px=X(p.x),py=Y(p.y),N=28,pt=i=>{const g=i/N*6.283,rr=pr*(1+.035*Math.sin(tm*.02+i*1.3+p.k*2)+.03*Math.sin(i*2.7+p.k*4));return[px+Math.cos(g)*rr,py+Math.sin(g)*rr]};
-    ctx.beginPath();let a0=pt(0),a1=pt(1);ctx.moveTo((a0[0]+a1[0])/2,(a0[1]+a1[1])/2);
-    for(let i=1;i<=N;i++){const q=pt(i%N),n=pt((i+1)%N);ctx.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}
+    const pr=p.r*scale,px=X(p.x),py=Y(p.y),N=28;
+    blob(ctx,N,i=>{const g=i/N*6.283,rr=pr*(1+.035*Math.sin(tm*.02+i*1.3+p.k*2)+.03*Math.sin(i*2.7+p.k*4));return[px+Math.cos(g)*rr,py+Math.sin(g)*rr]});
     const g=ctx.createRadialGradient(px,py,pr*.2,px,py,pr);
     g.addColorStop(0,'rgba(140,190,215,.08)');g.addColorStop(.8,'rgba(150,205,235,.18)');g.addColorStop(1,'rgba(195,232,250,.4)');
     ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle='rgba(8,18,26,.7)';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='rgba(222,243,255,.8)';ctx.stroke();
@@ -264,66 +314,91 @@ function drawWorld(){
       ctx.beginPath();ctx.arc(cx,cy,fr*.28,0,6.283);ctx.fillStyle='rgba(35,85,25,.75)';ctx.fill()}}
   for(const g of S.rings){const k=g.t/40;ctx.beginPath();ctx.arc(X(g.x),Y(g.y),(6+k*18)*scale+2,0,6.283);ctx.strokeStyle=hsl(g.hue,40,70,.5*(1-k));ctx.lineWidth=1.5;ctx.stroke()}
   const sc0=sel&&S.cells.find(c=>c.id===sel);
-  if(sc0&&sc0.tf){ctx.beginPath();ctx.moveTo(X(sc0.x),Y(sc0.y));ctx.lineTo(X(sc0.tf.x),Y(sc0.tf.y));ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(143,220,90,.6)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
-  const cr=Math.max(6,12*scale),k=speed<1?acc:1;
+  if(sc0&&sc0.tf&&!sc0.tf.dead){ctx.beginPath();ctx.moveTo(X(sc0.x),Y(sc0.y));ctx.lineTo(X(sc0.tf.x),Y(sc0.tf.y));ctx.setLineDash([3,4]);ctx.strokeStyle=sc0.kind?'rgba(255,93,115,.7)':'rgba(143,220,90,.6)';ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([])}
+  const cr0=Math.max(6,12*scale),k=speed<1&&!ff?acc:1;
   for(const c of S.cells){
-    const hp=Math.min(c.food,c.water,c.warm),h=c.hue,id=c.id;
+    const hp=Math.min(c.food,c.water,c.warm),h=c.hue,id=c.id,cr=c.kind?cr0*1.45:cr0;
     const x=X(c.px===undefined?c.x:c.px+(c.x-c.px)*k),y=Y(c.py===undefined?c.y:c.py+(c.y-c.py)*k),a=c.pa===undefined?c.a:c.pa+(c.a-c.pa)*k;
     ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=.4+.6*clamp(hp*2,0,1);
     ctx.beginPath();ctx.moveTo(-cr*.95,0);
     for(let i=1;i<=7;i++)ctx.lineTo(-cr*.95-i*cr*.28,Math.sin(tm*.28+id+i*.9)*cr*.26*(i/7+.25));
     ctx.strokeStyle=hsl(h,70,80,.6);ctx.lineWidth=1;ctx.stroke();
-    const N=10,pt=i=>{const g=i/N*6.283,rr=cr*(1+.1*Math.sin(tm*.06+id*1.7+i*2.1));return[Math.cos(g)*rr*1.15,Math.sin(g)*rr*.88]};
-    ctx.beginPath();let p0=pt(0),p1=pt(1);ctx.moveTo((p0[0]+p1[0])/2,(p0[1]+p1[1])/2);
-    for(let i=1;i<=N;i++){const q=pt(i%N),n=pt((i+1)%N);ctx.quadraticCurveTo(q[0],q[1],(q[0]+n[0])/2,(q[1]+n[1])/2)}
+    if(c.kind){const N=14;blob(ctx,N,i=>{const g=i/N*6.283,rr=cr*(i%2?1.22:.82)*(1+.06*Math.sin(tm*.08+id+i));return[Math.cos(g)*rr*1.1,Math.sin(g)*rr*.9]})}
+    else{const N=10;blob(ctx,N,i=>{const g=i/N*6.283,rr=cr*(1+.1*Math.sin(tm*.06+id*1.7+i*2.1));return[Math.cos(g)*rr*1.15,Math.sin(g)*rr*.88]})}
     const g=ctx.createRadialGradient(-cr*.2,-cr*.25,cr*.1,0,0,cr*1.2);
     g.addColorStop(0,hsl(h,70,82,.6));g.addColorStop(.7,hsl(h,60,55,.5));g.addColorStop(1,hsl(h,65,45,.75));
     ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=hsl(h,75,84,.9);ctx.stroke();
     for(let i=0;i<4;i++){const ga=id*2.4+i*1.9,gr=cr*(.35+.12*i);ctx.beginPath();ctx.arc(Math.cos(ga)*gr-cr*.2,Math.sin(ga)*gr*.7,cr*.09,0,6.283);ctx.fillStyle=hsl(h,50,88,.6);ctx.fill()}
-    ctx.beginPath();ctx.arc(cr*.3,0,cr*.38,0,6.283);ctx.fillStyle=hsl(h,45,22,.8);ctx.fill();
+    ctx.beginPath();ctx.arc(cr*.3,0,cr*.38,0,6.283);ctx.fillStyle=hsl(h,45,c.kind?12:22,.8);ctx.fill();
     ctx.beginPath();ctx.arc(cr*.38,-cr*.06,cr*.13,0,6.283);ctx.fillStyle=hsl(h,50,50,.9);ctx.fill();
     ctx.restore();
     if(c.id===sel){ctx.beginPath();ctx.arc(x,y,cr*1.2+6,0,6.283);ctx.strokeStyle='#fff';ctx.lineWidth=2/cam.z;ctx.stroke()}
   }
   ctx.restore();
 }
+// place neurons: senses left, actions right, grown neurons in between
+function layout(g,x0,x2,top,bot){
+  const pos={},d={},cols={};for(const id of g.n)d[id]=1;
+  for(let k=0;k<3;k++)for(const q of g.c)if(q.f!==q.t&&d[q.f]!==undefined&&d[q.t]!==undefined&&d[q.t]<=d[q.f]&&d[q.f]<3)d[q.t]=d[q.f]+1;
+  const md=Math.max(1,...g.n.map(id=>d[id]));
+  for(const id of g.n)(cols[d[id]]=cols[d[id]]||[]).push(id);
+  for(const k in cols)cols[k].forEach((id,i,a)=>{pos[id]=[x0+(x2-x0)*k/(md+1),top+(bot-top)*(i+.5)/a.length]});
+  for(let i=0;i<NI;i++)pos[i]=[x0,top+(bot-top)*(i+.5)/NI];
+  for(let k=0;k<NO;k++)pos[NI+k]=[x2,top+(bot-top)*(k+.5)/NO];
+  return pos;
+}
 const COL={};
+function cols(){if(!COL.ok){const st=getComputedStyle(document.documentElement);for(const k of['--pos','--neg','--ink','--mute','--food','--water','--heat'])COL[k]=st.getPropertyValue(k).trim();COL.ok=1}return COL}
 function drawBrain(c){
   const r=bc.getBoundingClientRect(),W=r.width,H=r.height;bx.clearRect(0,0,W,H);
-  if(!c)return;
-  if(!COL.ok){const st=getComputedStyle(document.documentElement);for(const k of['--pos','--neg','--ink','--mute','--food','--water','--heat'])COL[k]=st.getPropertyValue(k).trim();COL.ok=1}
+  if(!c)return;cols();
   const POS=COL['--pos'],NEG=COL['--neg'],INK=COL['--ink'],MUTE=COL['--mute'],tm=performance.now()/16;
-  const x0=Math.min(104,W*.3),x2=W-Math.min(96,W*.28),x1=(x0+x2)/2,top=14,bot=H-14;
-  const yi=i=>top+(bot-top)*(i+.5)/NI,yh=j=>top+(bot-top)*(j+.5)/NH,yo=k=>top+(bot-top)*(k*2+1)/(NO*2);
-  const {i:ai,h:ah,o:ao}=c.act,b=c.b,dots=[];
-  const link=(xa,ya,xb,yb,w,sig,fl,ph)=>{
-    const mx=(xa+xb)/2,s=Math.min(1,Math.abs(w*sig)),lw=.5+Math.min(4,Math.abs(w)*1.2),col=w>0?POS:NEG;
-    bx.beginPath();bx.moveTo(xa,ya);bx.bezierCurveTo(mx,ya,mx,yb,xb,yb);
-    bx.strokeStyle=col;bx.globalAlpha=.05+.75*s;bx.lineWidth=lw;bx.stroke();
+  const x0=Math.min(118,W*.33),x2=W-Math.min(84,W*.25),top=10,bot=H-10,g=c.g,ai=c.act.i,ao=c.act.o,pos=layout(g,x0,x2,top,bot),dots=[],used={};
+  g.c.forEach((q,k)=>{
+    const A=pos[q.f],B=pos[q.t];if(!A||!B)return;used[q.f]=1;
+    const sig=q.f<NI?ai[q.f]:(c.v[q.f]||0),s=Math.min(1,Math.abs(q.w*sig)),lw=.6+Math.min(4,Math.abs(q.w)*1.2),col=q.w>0?POS:NEG,fl=c.fl?c.fl[k]||0:0;
+    bx.beginPath();
+    if(q.f===q.t)bx.arc(A[0],A[1]-13,8,0,6.283);
+    else{const mx=(A[0]+B[0])/2;bx.moveTo(A[0],A[1]);bx.bezierCurveTo(mx,A[1],mx,B[1],B[0],B[1]);
+      if(s>.25){const t=(tm*.012+(k*.37)%1)%1,u=1-t;dots.push([u*u*u*A[0]+3*u*u*t*mx+3*u*t*t*mx+t*t*t*B[0],u*u*u*A[1]+3*u*u*t*A[1]+3*u*t*t*B[1]+t*t*t*B[1],col])}}
+    bx.strokeStyle=col;bx.globalAlpha=.18+.7*s;bx.lineWidth=lw;bx.stroke();
     if(fl>.05){bx.strokeStyle='#fff';bx.globalAlpha=Math.min(1,fl);bx.lineWidth=lw+1.5;bx.stroke()}
-    if(s>.3){const t=(tm*.012+ph)%1,u=1-t;dots.push([u*u*u*xa+3*u*u*t*mx+3*u*t*t*mx+t*t*t*xb,u*u*u*ya+3*u*u*t*ya+3*u*t*t*yb+t*t*t*yb,col])}
-  };
-  for(let j=0;j<NH;j++)for(let i=0;i<NI;i++)link(x0,yi(i),x1,yh(j),b.w1[j*NI+i],ai[i],0,(i*7+j*3)%10/10);
-  for(let k=0;k<NO;k++)for(let j=0;j<NH;j++)link(x1,yh(j),x2,yo(k),b.w2[k*NH+j],ah[j],c.fl?c.fl[k*NH+j]:0,(j*3+k*5)%10/10);
+  });
   bx.globalAlpha=1;
   for(const d of dots){bx.beginPath();bx.arc(d[0],d[1],2.6,0,6.283);bx.fillStyle='#fff';bx.fill();bx.lineWidth=1.2;bx.strokeStyle=d[2];bx.stroke()}
   const node=(x,y,v,rad,col)=>{bx.beginPath();bx.arc(x,y,rad,0,6.283);bx.fillStyle='#2a231b';bx.fill();
-    bx.globalAlpha=Math.min(1,Math.abs(v));bx.fillStyle=col||(v>0?POS:NEG);bx.fill();bx.globalAlpha=1;bx.lineWidth=1.5;bx.strokeStyle=col||'rgba(242,233,219,.5)';bx.stroke()};
-  const nr=Math.max(5,Math.min(9,(bot-top)/NI*.32));
-  bx.font='13px Onest,system-ui,sans-serif';bx.textBaseline='middle';
-  bx.textAlign='right';for(let i=0;i<NI;i++){node(x0,yi(i),ai[i],nr,COL[CAT[i]]);bx.fillStyle=MUTE;bx.fillText(IN_L[i],x0-nr-6,yi(i))}
-  for(let j=0;j<NH;j++)node(x1,yh(j),ah[j],nr+2);
-  // outputs: steering dial and speed ring
-  const R0=16,ty=yo(0),sy=yo(1),ang=-Math.PI/2+ao[0]*1.1,v=(ao[1]+1)/2;
+    bx.globalAlpha=Math.min(1,Math.abs(v));bx.fillStyle=col||(v>0?POS:NEG);bx.fill();bx.globalAlpha=1;bx.lineWidth=1.5;bx.strokeStyle=col||'rgba(242,233,219,.6)';bx.stroke()};
+  const nr=Math.max(4,Math.min(8,(bot-top)/NI*.32));
+  bx.font='13px Onest,system-ui,sans-serif';bx.textBaseline='middle';bx.textAlign='right';
+  for(let i=0;i<NI;i++){const y=pos[i][1],lab=c.kind&&!i?'жертва близко':IN_L[i];bx.globalAlpha=used[i]?1:.4;node(x0,y,ai[i],nr,COL[CAT[i]]);bx.globalAlpha=used[i]?1:.4;bx.fillStyle=used[i]?INK:MUTE;bx.fillText(lab,x0-nr-6,y)}
+  bx.globalAlpha=1;
+  for(const id of g.n)node(pos[id][0],pos[id][1],c.v[id]||0,nr+3);
+  if(!g.n.length){bx.textAlign='center';bx.fillStyle=MUTE;bx.fillText('нейронов пока нет',(x0+x2)/2,top+6)}
   bx.textAlign='left';
-  bx.beginPath();bx.arc(x2,ty,R0,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.5)';bx.stroke();
-  bx.beginPath();bx.moveTo(x2-Math.cos(ang)*8,ty-Math.sin(ang)*8);bx.lineTo(x2+Math.cos(ang)*11,ty+Math.sin(ang)*11);
-  bx.lineTo(x2+Math.cos(ang+2.6)*6+Math.cos(ang)*5,ty+Math.sin(ang+2.6)*6+Math.sin(ang)*5);bx.moveTo(x2+Math.cos(ang)*11,ty+Math.sin(ang)*11);
-  bx.lineTo(x2+Math.cos(ang-2.6)*6+Math.cos(ang)*5,ty+Math.sin(ang-2.6)*6+Math.sin(ang)*5);bx.lineWidth=2.5;bx.lineCap='round';bx.strokeStyle=INK;bx.stroke();bx.lineCap='butt';
-  bx.fillStyle=INK;bx.fillText('поворот',x2+R0+8,ty-8);bx.fillStyle=MUTE;bx.fillText(ao[0]<-.15?'влево':ao[0]>.15?'вправо':'прямо',x2+R0+8,ty+9);
-  bx.beginPath();bx.arc(x2,sy,R0,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.3)';bx.stroke();
-  bx.beginPath();bx.arc(x2,sy,R0-3,-Math.PI/2,-Math.PI/2+v*6.283);bx.lineWidth=5;bx.strokeStyle=COL['--heat'];bx.stroke();
-  bx.fillStyle=INK;bx.fillText('скорость',x2+R0+8,sy-8);bx.fillStyle=MUTE;bx.fillText(Math.round(v*100)+'%',x2+R0+8,sy+9);
+  for(let k=0;k<NO;k++){
+    const y=pos[NI+k][1],on=k===c.goal,col=COL[OUT_C[k]],lab=c.kind&&!k?'к жертве':OUT_L[k];
+    if(k<4){node(x2,y,Math.max(0,ao[k]),on?13:10,col);if(on){bx.beginPath();bx.arc(x2,y,17,0,6.283);bx.lineWidth=2;bx.strokeStyle='#fff';bx.stroke()}
+      bx.font=(on?'600 ':'')+'13px Onest,system-ui,sans-serif';bx.fillStyle=on?'#fff':MUTE;bx.fillText(lab,x2+22,y)}
+    else{const v=(ao[k]+1)/2;bx.beginPath();bx.arc(x2,y,13,0,6.283);bx.fillStyle='#2a231b';bx.fill();bx.lineWidth=1.5;bx.strokeStyle='rgba(242,233,219,.3)';bx.stroke();
+      bx.beginPath();bx.arc(x2,y,10,-Math.PI/2,-Math.PI/2+v*6.283);bx.lineWidth=5;bx.strokeStyle=COL['--heat'];bx.stroke();
+      bx.font='13px Onest,system-ui,sans-serif';bx.fillStyle=INK;bx.fillText(lab,x2+22,y-8);bx.fillStyle=MUTE;bx.fillText(Math.round(v*100)+'%',x2+22,y+9)}
+  }
+}
+function drawEras(){
+  if(lastEra===S.eras.length)return;lastEra=S.eras.length;cols();
+  const r=ec.getBoundingClientRect(),W=r.width,H=r.height,E=S.eras;ex.clearRect(0,0,W,H);
+  ex.font='13px Onest,system-ui,sans-serif';ex.textAlign='center';ex.textBaseline='middle';
+  if(!E.length){ex.fillStyle=COL['--mute'];ex.fillText('появится через минуту игры',W/2,H/2);return}
+  const n=Math.min(4,E.length),w=W/4;
+  for(let s=0;s<n;s++){
+    const e=E[n===1?0:Math.round(s*(E.length-1)/(n-1))],bx0=s*w,pos=layout(e.g,bx0+8,bx0+w-8,6,H-24);
+    ex.fillStyle='#251f18';ex.fillRect(bx0+2,0,w-4,H-20);
+    for(const q of e.g.c){const A=pos[q.f],B=pos[q.t];if(!A||!B||q.f===q.t)continue;ex.beginPath();ex.moveTo(A[0],A[1]);ex.lineTo(B[0],B[1]);ex.strokeStyle=q.w>0?COL['--pos']:COL['--neg'];ex.globalAlpha=.75;ex.lineWidth=.5+Math.min(2,Math.abs(q.w)*.6);ex.stroke()}
+    ex.globalAlpha=1;
+    for(let i=0;i<NI;i++){ex.beginPath();ex.arc(pos[i][0],pos[i][1],1.4,0,6.283);ex.fillStyle=COL['--mute'];ex.fill()}
+    for(const id of[...e.g.n,...OUT_L.map((v,k)=>NI+k)]){ex.beginPath();ex.arc(pos[id][0],pos[id][1],3.2,0,6.283);ex.fillStyle=COL['--ink'];ex.fill()}
+    ex.fillStyle=COL['--mute'];ex.fillText('пок. '+e.gen,bx0+w/2,H-9);
+  }
 }
 function drawSpark(){
   if(lastSpark===S.hist.length)return;lastSpark=S.hist.length;
@@ -336,56 +411,62 @@ function drawSpark(){
   sx.beginPath();h.forEach((v,i)=>i?sx.lineTo(px(i),py(v)):sx.moveTo(px(i),py(v)));sx.strokeStyle='#ff9a3c';sx.lineWidth=2;sx.stroke();
   sx.beginPath();sx.arc(px(h.length-1),py(h[h.length-1]),3.5,0,6.283);sx.fillStyle='#ffc06a';sx.fill();
 }
-const pct=v=>Math.round(clamp(v,0,1)*100);
+const pct=v=>Math.round(clamp(v,0,1)*100),num=v=>v?v.toLocaleString('ru-RU'):'—';
+const setT=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 function panel(c){
-  $('sPop').textContent=S.cells.length;
-  $('sGen').textContent=S.cells.reduce((m,q)=>Math.max(m,q.gen),1);
+  let nn=0,nc=0,np=0,gen=1,big=S.rec.brain;
+  for(const q of S.cells){if(q.kind)continue;np++;nn+=q.g.n.length;nc+=q.g.c.length;if(q.gen>gen)gen=q.gen;if(q.g.c.length>big)big=q.g.c.length}
+  S.rec.brain=big;
+  setT('sPop',''+np);setT('sGen',''+gen);setT('sDiff',Math.round(S.diff*100)+'%');
+  setT('sBrain',np?`в среднем ${(nn/np).toFixed(1)} нейр., ${Math.round(nc/np)} связей`:'');
+  setT('rLife',S.rec.life?num(S.rec.life)+' шагов':'—');setT('rAte',num(S.rec.ate));setT('rKids',num(S.rec.kids));setT('rBrain',big?big+' связей':'—');
   if(!c)return;
   $('wDot').style.background=hsl(c.hue,65,58);
-  $('wName').textContent='Клетка №'+c.id;
-  $('wInfo').textContent=`поколение ${c.gen} · возраст ${c.age} · потомков ${c.kids}`;
-  const ai=c.act.i,o=c.act.o,nd=[['голодна',1-c.food],['хочет пить',1-c.water],['мёрзнет',1-c.warm]].sort((p,q)=>q[1]-p[1])[0];
-  let go='плывёт, ищет';
-  if(o[1]<-.7)go='почти стоит';
-  else{const tg=[[c.tf?Math.abs(ai[0]):9,'плывёт к еде'],[Math.abs(ai[2]),'плывёт к воде'],[Math.abs(ai[4]),'плывёт к теплу']].sort((p,q)=>p[0]-q[0])[0];if(tg[0]<.12)go=tg[1]}
-  const now='Сейчас: '+(nd[1]>.4?nd[0]:'всё в норме')+' · '+go;if($('wNow').textContent!==now)$('wNow').textContent=now;
-  [['mF','vF',c.food],['mW','vW',c.water],['mT','vT',c.warm]].forEach(([m,v,x])=>{$(m).style.width=pct(x)+'%';$(v).textContent=pct(x)+'%'});
+  setT('wName',(c.kind?'Хищник №':'Клетка №')+c.id);
+  setT('wInfo',`поколение ${c.gen} · возраст ${c.age} · потомков ${c.kids} · нейронов ${c.g.n.length} · связей ${c.g.c.length}`);
+  const nd=[['голодна',1-c.food],['хочет пить',1-c.water],['мёрзнет',1-c.warm]].sort((p,q)=>q[1]-p[1])[0];
+  const go=c.act.o[4]<-.7?'почти стоит':c.goal<0?'плывёт без цели':c.kind&&!c.goal?'гонится за жертвой':GOAL[c.goal];
+  setT('wNow','Сейчас: '+(c.act.i[7]>.5?'рядом хищник':nd[1]>.4?nd[0]:'всё в норме')+' · '+go);
+  [['mF','vF',c.food],['mW','vW',c.water],['mT','vT',c.warm]].forEach(([m,v,x])=>{$(m).style.width=pct(x)+'%';setT(v,pct(x)+'%')});
 }
+const oldest=()=>S.cells.reduce((m,q)=>q.kind?m:!m||q.age>m.age?q:m,null);
 function pick(){
   let c=sel&&S.cells.find(q=>q.id===sel);
-  if(!c){c=S.cells.reduce((m,q)=>!m||q.age>m.age?q:m,null);follow=true}
-  else if(follow){const o=S.cells.reduce((m,q)=>!m||q.age>m.age?q:m,null);if(o&&o.age>c.age+200)c=o}
+  if(!c){c=oldest();follow=true}
+  else if(follow){const o=oldest();if(o&&(c.kind||o.age>c.age+200))c=o}
   sel=c?c.id:null;return c;
 }
 
 // ---------- save / load ----------
-const pack=()=>({cfg:{foodN,coldK,mutS},t:S.t,nextId:S.nextId,hist:S.hist,hof:S.hof,cells:S.cells.map(({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})=>({id,x,y,a,b,food,water,warm,age,gen,kids,ate,hue,cd})),food:S.food.map(f=>({x:f.x,y:f.y}))});
+const pack=()=>({cfg:{foodN,coldK,mutS,predOn,autoOn},t:S.t,nextId:S.nextId,nextNode:S.nextNode,diff:S.diff,rec:S.rec,eras:S.eras,hist:S.hist,hof:S.hof,hofP:S.hofP,
+  cells:S.cells.map(({id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})=>({id,kind,x,y,a,g,food,water,warm,age,gen,kids,ate,hue,cd,dig})),food:S.food.map(f=>({x:f.x,y:f.y,s:f.s}))});
 function unpack(d){
-  if(!d||!Array.isArray(d.cells)||!d.cells.length)return false;
-  if(d.cfg){foodN=+d.cfg.foodN||90;coldK=+d.cfg.coldK||1;mutS=+d.cfg.mutS||.35}
-  S=fresh();Object.assign(S,{t:d.t|0,nextId:d.nextId|0,hist:d.hist||[],hof:d.hof||[],food:d.food||[]});
-  S.cells=d.cells.map(c=>Object.assign(c,{act:{i:new Array(NI).fill(0),h:new Array(NH).fill(0),o:[0,0]},tf:null}));
+  if(!d||!Array.isArray(d.cells)||!d.cells.length||!d.cells[0].g)return false;
+  if(d.cfg){foodN=+d.cfg.foodN||90;coldK=+d.cfg.coldK||1;mutS=+d.cfg.mutS||.35;predOn=d.cfg.predOn!==false;autoOn=d.cfg.autoOn!==false}
+  S=fresh();Object.assign(S,{t:d.t|0,nextId:d.nextId|0,nextNode:d.nextNode||HID,diff:+d.diff||0,rec:d.rec||S.rec,eras:d.eras||[],hist:d.hist||[],hof:d.hof||[],hofP:d.hofP||[],food:d.food||[]});
+  S.cells=d.cells.map(c=>Object.assign(c,{v:{},act:{i:new Array(NI).fill(0),o:new Array(NO).fill(0)},goal:-1,tf:null}));
   return true;
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
 
 // ---------- loop ----------
 function frame(){
-  acc+=speed;const n=Math.floor(acc);acc-=n;for(let k=0;k<n;k++)step();
+  if(ff>0){const n=Math.min(ff,400);for(let k=0;k<n;k++)step();ff-=n;$('bFF').textContent=ff>0?'Мотаю… '+Math.round(100-ff/200)+'%':'Перемотка'}
+  else{acc+=speed;const n=Math.floor(acc);acc-=n;for(let k=0;k<n;k++)step()}
   for(const g of S.rings)g.t+=1;S.rings=S.rings.filter(g=>g.t<40);
   if(S.t-lastSave>=1200||S.t<lastSave){lastSave=S.t;save()}
   const c=pick();
-  const zm=!follow&&c,kk=speed<1?acc:1;
+  const zm=!follow&&c,kk=speed<1&&!ff?acc:1;
   cam.z+=((zm?3:1)-cam.z)*.1;cam.x+=((zm?(c.px===undefined?c.x:c.px+(c.x-c.px)*kk):C)-cam.x)*.1;cam.y+=((zm?(c.py===undefined?c.y:c.py+(c.y-c.py)*kk):C)-cam.y)*.1;
-  const ht=zm?'Нажми мимо клетки — отдалить':'Нажми на клетку — приблизить и увидеть её мозг';if($('hint').textContent!==ht)$('hint').textContent=ht;
-  drawWorld();drawBrain(c);drawSpark();panel(c);
+  setT('hint',zm?'Нажми мимо клетки — отдалить':'Нажми на клетку — приблизить и увидеть её мозг');
+  drawWorld();drawBrain(c);drawEras();drawSpark();panel(c);
   requestAnimationFrame(frame);
 }
 function start(data){
   let ok=unpack(data&&data.cells?data:null);
   if(!ok){try{ok=unpack(JSON.parse(localStorage.getItem(KEY)))}catch(e){ok=false}}
   if(!ok)reset();
-  $('rFood').value=foodN;$('rCold').value=coldK;$('rMut').value=mutS;
+  $('rFood').value=foodN;$('rCold').value=coldK;$('rMut').value=mutS;$('cPred').checked=predOn;$('cAuto').checked=autoOn;
   resize();requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerdown',e=>{
@@ -394,14 +475,17 @@ cv.addEventListener('pointerdown',e=>{
   if(best){sel=best.id;follow=false}else follow=true;
 });
 $('bSpeed').addEventListener('click',()=>{speed=speed===.25?1:speed===1?4:speed===4?16:.25;acc=0;$('bSpeed').textContent='×'+(speed<1?'¼':speed)});
+$('bFF').addEventListener('click',()=>{if(ff<=0)ff=20000});
 $('rFood').addEventListener('input',e=>{foodN=+e.target.value});
 $('rCold').addEventListener('input',e=>{coldK=+e.target.value});
 $('rMut').addEventListener('input',e=>{mutS=+e.target.value});
-$('bReset').addEventListener('click',()=>{reset();try{localStorage.removeItem(KEY)}catch(e){}lastSpark=-1});
+$('cPred').addEventListener('change',e=>{predOn=e.target.checked});
+$('cAuto').addEventListener('change',e=>{autoOn=e.target.checked;if(!autoOn)S.diff=0});
+$('bReset').addEventListener('click',()=>{reset();try{localStorage.removeItem(KEY)}catch(e){}lastSpark=-1;lastEra=-1});
 const ro=new ResizeObserver(resize);ro.observe($('world'));ro.observe(bc.parentElement);
 window.claude?.hot?.snapshot?.(()=>pack());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__sim=()=>S;window.__lr=v=>{LR=v};window.__step=n=>{for(let i=0;i<n;i++)step()};
+window.__sim=()=>S;window.__step=n=>{for(let i=0;i<n;i++)step()};window.__set=o=>{if('pred'in o)predOn=o.pred;if('auto'in o)autoOn=o.auto;if('lr'in o)LR=o.lr;if('pa'in o)PA=o.pa;if('ps'in o)PS=o.ps;if('init'in o)INIT=o.init};
 }
 </script>
 </body>
