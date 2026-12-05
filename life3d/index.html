@@ -31,7 +31,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -227,7 +227,7 @@ function variants(src,targetH){
 // ================= load models =================
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
-const [tA,tB,rA,rB,sA,sB,sC,bot]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hero'].map(n=>load(murl(n))));
+const [tA,tB,rA,rB,sA,sB,sC,bot]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie'].map(n=>load(murl(n))));
 const D=mobile?.6:1;   // fewer objects on phones
 scatter(prep(tA,9),spots(500*D,4,w=>w.forest*.8+w.grass*.12),.75,1.3,.6);
 for(const v of variants(tB,4.5))scatter(v,spots(330*D,3,w=>w.forest+w.grass*.05),.7,1.5,.5);
@@ -241,7 +241,7 @@ let hero,mixer,acts={},cur;
   const b=new THREE.Box3().setFromObject(bot.scene),k=1.75/(b.max.y-b.min.y);
   hero=new THREE.Group();bot.scene.scale.setScalar(k);bot.scene.traverse(m=>{if(m.isMesh)m.castShadow=true});hero.add(bot.scene);scene.add(hero);
   hero.position.set(0,height(0,0),0);
-  mixer=new THREE.AnimationMixer(bot.scene);const AN={idle:'Idle_Loop',walk:'Walk_Loop',run:'Jog_Fwd_Loop'};for(const c of bot.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];
+  mixer=new THREE.AnimationMixer(bot.scene);const AN={idle:'Idle',walk:'Walk',run:'Run'};for(const c of bot.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];
   cur=acts.idle;cur.play();
 }
 function playAnim(n){const a=acts[n];if(!a||a===cur)return;a.reset().play();cur.crossFadeTo(a,.25,false);cur=a}
