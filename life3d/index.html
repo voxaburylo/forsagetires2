@@ -17,13 +17,16 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.85);padding:8px 14px;border-radius:14px;font-size:14px;pointer-events:none;transition:opacity 1s;text-align:center;max-width:calc(100% - 120px)}
 #me{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #me:focus-visible{outline:3px solid #2e7d32}
-#me svg{width:28px;height:28px}
+#me svg,#wear svg{width:28px;height:28px}
+#wear{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
+#wear:focus-visible{outline:3px solid #2e7d32}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="load">Загружаю мир… (около 15 МБ)</div>
 <div id="hint">Нажми на землю — человечек пойдёт туда. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
+<button id="wear" type="button" aria-label="Переодеть"><svg viewBox="0 0 24 24" fill="none" stroke="#7b3fb3" stroke-width="2" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg></button>
 <button id="me" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
 import * as THREE from 'three';
@@ -31,7 +34,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -236,14 +239,19 @@ for(const v of variants(rB,.6))scatter(v,spots(160*D,1,w=>w.rock*.8+w.grass*.05+
 for(const src of [sA,sB,sC])for(const v of variants(src,1.3))scatter(v,spots(120*D,1,w=>w.grass*.5+w.forest*.6),.8,1.6,.5);
 
 // hero
-let hero,mixer,acts={},cur;
-{
-  const b=new THREE.Box3().setFromObject(bot.scene),k=1.75/(b.max.y-b.min.y);
-  hero=new THREE.Group();bot.scene.scale.setScalar(k);bot.scene.traverse(m=>{if(m.isMesh)m.castShadow=true});hero.add(bot.scene);scene.add(hero);
-  hero.position.set(0,height(0,0),0);
-  mixer=new THREE.AnimationMixer(bot.scene);const AN={idle:'Idle',walk:'Walk',run:'Run'};for(const c of bot.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];
+let target=null;
+let hero=new THREE.Group(),mixer,acts={},cur,body;scene.add(hero);hero.position.set(0,height(0,0),0);
+function setOutfit(g){
+  if(body)hero.remove(body);body=g.scene;
+  const b=new THREE.Box3().setFromObject(body),k=1.75/(b.max.y-b.min.y);body.scale.setScalar(k);body.traverse(m=>{if(m.isMesh)m.castShadow=true});hero.add(body);
+  mixer=new THREE.AnimationMixer(body);acts={};const AN={idle:'Idle',walk:'Walk',run:'Run'};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];
   cur=acts.idle;cur.play();
+  if(!target&&acts.Wave){const w=acts.Wave;w.setLoop(THREE.LoopOnce,1);w.clampWhenFinished=false;cur.crossFadeTo(w.reset().play(),.2,false);cur=w}  // wave hello in the new clothes
 }
+setOutfit(bot);
+const OUTFITS=['hoodie','worker','casual2','beach'],outfitCache={hoodie:bot};let outfitN=0,busy=false;
+async function nextOutfit(){if(busy)return;busy=true;outfitN=(outfitN+1)%OUTFITS.length;const n=OUTFITS[outfitN];
+  try{outfitCache[n]=outfitCache[n]||await load(murl(n));setOutfit(outfitCache[n])}finally{busy=false}}
 function playAnim(n){const a=acts[n];if(!a||a===cur)return;a.reset().play();cur.crossFadeTo(a,.25,false);cur=a}
 
 // selection gem above the head
@@ -257,9 +265,8 @@ const marker=new THREE.Mesh(new THREE.RingGeometry(.35,.5,32),new THREE.MeshBasi
 marker.rotation.x=-Math.PI/2;scene.add(marker);let markT=9;
 
 // ================= walking =================
-let target=null;
 function moveHero(dt){
-  if(!target){playAnim('idle');return}
+  if(!target){if(cur===acts.Wave&&cur.isRunning())return;playAnim('idle');return}
   const p=hero.position,dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);
   if(d<.15){target=null;playAnim('idle');return}
   const run=d>10,sp=(run?4.6:1.8)*dt;playAnim(run?'run':'walk');
@@ -318,6 +325,7 @@ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('wheel',e=>{e.preventDefault();cam.dist*=Math.exp(e.deltaY*.0012)},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='q'||e.key==='Q')cam.az+=.15;if(e.key==='e'||e.key==='E')cam.az-=.15});
+document.getElementById('wear').addEventListener('click',nextOutfit);
 document.getElementById('me').addEventListener('click',()=>{cam.goal={x:hero.position.x,z:hero.position.z}});
 const hint=document.getElementById('hint');let hintOff=false;function hideHint(){if(!hintOff){hintOff=true;setTimeout(()=>hint.style.opacity=0,2500)}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
