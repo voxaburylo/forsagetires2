@@ -39,7 +39,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="hint">Нажми на землю и выбери: идти или копать грядку. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
 <button id="wear" type="button" aria-label="Выбрать персонажа" aria-expanded="false"><img alt=""></button>
 <div id="who" role="menu" aria-label="Персонажи"></div>
-<div id="pie" role="menu"><button type="button" id="pGo">🚶 Идти сюда</button><button type="button" id="pDig">🌱 Копать грядку</button></div>
+<div id="pie" role="menu"><button type="button" id="pGo">🚶 Идти сюда</button><button type="button" id="pDig">🟫 Грядка квадрат</button><button type="button" id="pSemi">◗ Полукруг</button></div>
 <button id="me" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
 import * as THREE from 'three';
@@ -48,7 +48,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -172,8 +172,8 @@ const terrain=(()=>{
 // ================= endless grass: blades wrap around the camera =================
 const uWind={uTime:{value:0},uCam:{value:new THREE.Vector2()},uHero:{value:new THREE.Vector2(0,0)},uDig:{value:digTex}};
 // kind: 0 fine short grass, 1 tall tufts, 2 flowers
-function grassMat(R,kind){
-  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide});
+function grassMat(R,kind,base){
+  const m=base||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide});
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,uWind);sh.uniforms.uR={value:R};
     sh.vertexShader=`uniform float uTime,uR;uniform vec2 uCam,uHero;\n${GLSL_WORLD}\n${GLSL_DIG}\n`+sh.vertexShader.replace('#include <project_vertex>',`
@@ -181,17 +181,17 @@ function grassMat(R,kind){
       vec2 rel=mod(base.xz-uCam+uR,2.*uR)-uR;          // wrap into a square around the camera
       vec2 wp=uCam+rel;
       vec4 ww=worldW(wp);
-      float dens=${['ww.x+ww.y*.45','ww.x*.9+ww.y*.3','ww.x*sstep(.5,.9,ww.x)'][kind]};
+      float dens=${['ww.x+ww.y*.45','ww.x*.9+ww.y*.3','ww.x*sstep(.5,.9,ww.x)','ww.x+ww.y*.3'][kind]};
       ${kind===1?'dens*=sstep(-.1,.5,sin(wp.x*1.3+sin(wp.y*.9)*2.)*sin(wp.y*1.1+.4)+.25*sin(wp.x*.31));':''}
       float edge=1.-sstep(uR*.7,uR,length(rel));
       float s=sstep(.25,.6,dens)*edge*(1.-sstep(.04,.3,digAt(wp)));   // no grass on dug soil
       vec3 lp=(instanceMatrix*vec4(transformed,0.)).xyz*s;
-      float k=transformed.y*transformed.y*${kind===1?'.35':'1.'};
+      float k=${kind===3?'pow(transformed.y/.154,2.)*.05':'transformed.y*transformed.y'};
       float gust=.55+.45*sin(wp.x*.07+wp.y*.03-uTime*1.4);
       lp.x+=k*gust*(4.*sin(uTime*1.9+wp.x*.35+wp.y*.2)+2.*sin(uTime*3.3+wp.y*.8))*s;
       lp.z+=k*gust*2.*cos(uTime*1.5+wp.x*.5)*s;
       vec2 dh=wp-uHero;float hd=length(dh);                // grass bends away from the walker's feet
-      lp.xz+=dh/max(hd,.01)*(1.-sstep(.15,.8,hd))*transformed.y*1.6*s;lp.y*=1.-(1.-sstep(.15,.6,hd))*.5;
+      lp.xz+=dh/max(hd,.01)*(1.-sstep(.15,.8,hd))*${kind===3?'transformed.y*3.':'transformed.y*1.6'}*s;lp.y*=1.-(1.-sstep(.15,.6,hd))*.5;
       vec4 mvPosition=viewMatrix*vec4(wp.x+lp.x,worldH(wp)+lp.y-.02,wp.y+lp.z,1.);
       gl_Position=projectionMatrix*mvPosition;`);
   };
@@ -204,23 +204,29 @@ function bladeGeo(w,h,segs,c0,c1){
 }
 const grass=(()=>{
   const R=mobile?32:46,o=new THREE.Object3D(),c=new THREE.Color();
-  // fine grass: many sizes from tiny to knee-high-ish
-  const N=mobile?120000:300000,mesh=new THREE.InstancedMesh(bladeGeo(.045,.22,3,[.45,.58,.38],[1,1,.78]),grassMat(R,0),N);
+  // fine short grass: a low green carpet in many sizes (ankle high at most)
+  const N=mobile?100000:240000,mesh=new THREE.InstancedMesh(bladeGeo(.04,.16,3,[.45,.58,.38],[1,1,.78]),grassMat(R,0),N);
   for(let i=0;i<N;i++){o.position.set((rnd()*2-1)*R,0,(rnd()*2-1)*R);o.rotation.set((rnd()-.5)*.4,rnd()*6.283,(rnd()-.5)*.4);
-    const r=rnd(),s=.55+rnd()*.8,hgt=r<.45?.35+rnd()*.45:r<.9?.8+rnd()*.7:1.5+rnd()*.9;o.scale.set(s,s*hgt,s);o.updateMatrix();
+    const r=rnd(),s=.6+rnd()*.7,hgt=r<.6?.3+rnd()*.4:r<.95?.7+rnd()*.4:1.1+rnd()*.5;o.scale.set(s,s*hgt,s);o.updateMatrix();
     mesh.setMatrixAt(i,o.matrix);c.setHSL(.2+rnd()*.09,.45+rnd()*.25,.3+rnd()*.17);mesh.setColorAt(i,c)}
   mesh.frustumCulled=false;mesh.receiveShadow=true;scene.add(mesh);
-  // tall tufts in clumps, some going yellow at the tips
-  const TN=mobile?16000:40000,tall=new THREE.InstancedMesh(bladeGeo(.07,.55,4,[.4,.5,.3],[1,1,.7]),grassMat(R,1),TN);
-  for(let i=0;i<TN;i++){o.position.set((rnd()*2-1)*R,0,(rnd()*2-1)*R);o.rotation.set((rnd()-.5)*.6,rnd()*6.283,(rnd()-.5)*.6);const s=.6+rnd()*.7;o.scale.set(s,s*(.6+rnd()*.8),s);o.updateMatrix();
-    tall.setMatrixAt(i,o.matrix);c.setHSL(.13+rnd()*.12,.4+rnd()*.25,.32+rnd()*.15);tall.setColorAt(i,c)}
-  tall.frustumCulled=false;tall.receiveShadow=true;scene.add(tall);
   const fl=new THREE.IcosahedronGeometry(.06,0);fl.translate(0,.2,0);const fc=[];for(let i=0;i<fl.attributes.position.count;i++)fc.push(1,1,1);fl.setAttribute('color',new THREE.Float32BufferAttribute(fc,3));
   const FN=mobile?700:1600,fm=new THREE.InstancedMesh(fl,grassMat(R,2),FN),cols=[0xffffff,0xffe14d,0xff7aa8,0xb48cff,0xff9a3c];
   for(let i=0;i<FN;i++){o.position.set((rnd()*2-1)*R,0,(rnd()*2-1)*R);o.rotation.set(0,0,0);o.scale.setScalar(.8+rnd()*.6);o.updateMatrix();fm.setMatrixAt(i,o.matrix);fm.setColorAt(i,c.set(cols[i%5]))}
   fm.frustumCulled=false;scene.add(fm);
   return mesh;
 })();
+// real scanned grass clumps (Poly Haven grass_medium_02), 5 shapes, about 20-40 cm tall
+function addClumps(src){
+  const R=mobile?16:24,N=mobile?7000:26000,o=new THREE.Object3D(),c=new THREE.Color(),parts=[];
+  src.scene.updateMatrixWorld(true);src.scene.traverse(m=>{if(m.isMesh)parts.push(m)});
+  parts.forEach((m,j)=>{const g=m.geometry.clone().applyMatrix4(m.matrixWorld);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);
+    const base=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,color:0xffffff});
+    const n=Math.floor(N/parts.length),im=new THREE.InstancedMesh(g,grassMat(R,3,base),n);
+    for(let i=0;i<n;i++){o.position.set((rnd()*2-1)*R,0,(rnd()*2-1)*R);o.rotation.set((rnd()-.5)*.3,rnd()*6.283,(rnd()-.5)*.3);const s=.9+rnd()*.9;o.scale.set(s*1.3,s*(.7+rnd()*.6),s*1.3);o.updateMatrix();
+      im.setMatrixAt(i,o.matrix);c.setHSL(.21+rnd()*.07,.45+rnd()*.25,.25+rnd()*.13);im.setColorAt(i,c)}
+    im.frustumCulled=false;im.receiveShadow=true;scene.add(im)});
+}
 
 // ================= objects spread over the whole world, in chunks so far ones are skipped =================
 const CH=100,NCH=Math.ceil(2*HALF/CH);
@@ -266,7 +272,8 @@ function variants(src,targetH){
 // ================= load models =================
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
-const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow'].map(n=>load(murl(n))));
+const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump'].map(n=>load(murl(n))));
+addClumps(gClump);
 const D=mobile?.6:1;   // fewer objects on phones
 scatter(prep(tA,9),spots(500*D,4,w=>w.forest*.8+w.grass*.12),.75,1.3,.6);
 for(const v of variants(tB,4.5))scatter(v,spots(330*D,3,w=>w.forest+w.grass*.05),.7,1.5,.5);
@@ -367,13 +374,15 @@ function groundAt(x,y){
     let a=prev,b=t;for(let k=0;k<12;k++){const m=(a+b)/2;(o.y+d.y*m<height(o.x+d.x*m,o.z+d.z*m))?b=m:a=m}return{x:o.x+d.x*b,z:o.z+d.z*b}}prev=t}
   return null;
 }
-const pie=document.getElementById('pie'),pDig=document.getElementById('pDig');let pieAt=null;
+const pie=document.getElementById('pie'),pDig=document.getElementById('pDig'),pSemi=document.getElementById('pSemi');let pieAt=null;
 const cellOf=(x,z)=>({cx:Math.floor(x/2)*2+1,cz:Math.floor(z/2)*2+1});
-const preview=(()=>{const g=new THREE.PlaneGeometry(2,2,8,8);g.rotateX(-Math.PI/2);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.35,depthWrite:false}));m.visible=false;scene.add(m);
-  const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2)),new THREE.LineBasicMaterial({color:0xfff3a0}));m.add(e);return m})();
-function showPreview(c){const p=preview.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,height(c.cx+p.getX(i),c.cz+p.getZ(i))-height(c.cx,c.cz)+.05);p.needsUpdate=true;
-  preview.position.set(c.cx,height(c.cx,c.cz),c.cz);preview.visible=true}
+const preview=(()=>{const g=new THREE.PlaneGeometry(2,2,16,16);g.rotateX(-Math.PI/2);g.userData.base=g.attributes.position.array.slice();
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.4,depthWrite:false}));m.visible=false;scene.add(m);return m})();
+function showPreview(c,shape,dir){const p=preview.geometry.attributes.position,b=preview.geometry.userData.base;
+  for(let i=0;i<p.count;i++){let x=b[i*3],z=b[i*3+2];
+    if(shape==='semi'){const [dx,dz]=dir,u=x*dx+z*dz,v=-x*dz+z*dx,r=shapeR('semi',dir,x,z);if(r>1){const ex=v/r,eu=1-(1-u)/r;x=eu*dx-ex*dz;z=eu*dz+ex*dx}}
+    p.setX(i,x);p.setZ(i,z);p.setY(i,height(c.cx+x,c.cz+z)-height(c.cx,c.cz)+.05)}
+  p.needsUpdate=true;preview.position.set(c.cx,height(c.cx,c.cz),c.cz);preview.visible=true}
 function closePie(){pie.classList.remove('open');preview.visible=false;pieAt=null}
 function walkTo(tx,tz){for(const o of nearObstacles(tx,tz)){const ox=tx-o.x,oz=tz-o.z,od=Math.hypot(ox,oz)||1,rr=o.r+.4;if(od<rr){tx=o.x+ox/od*rr;tz=o.z+oz/od*rr}}
   stopDig();onArrive=null;action=null;target={x:tx,z:tz};marker.position.set(tx,height(tx,tz)+.05,tz);markT=0;hideHint()}
@@ -384,35 +393,57 @@ function tap(x,y){
   if(!selected){selected=true;return}
   const h=groundAt(x,y);if(!h)return;
   pieAt={x:h.x,z:h.z,cell:cellOf(h.x,h.z)};const pl=plots.get(pieAt.cell.cx+','+pieAt.cell.cz);
-  pDig.disabled=!!(pl&&pl.prog>=1)||!free(pieAt.cell.cx,pieAt.cell.cz,1.2)||Math.abs(pieAt.cell.cx)>DIGH-4||Math.abs(pieAt.cell.cz)>DIGH-4;
-  pDig.textContent=pl&&pl.prog>=1?'🌱 Уже вскопано':'🌱 Копать грядку';
-  showPreview(pieAt.cell);pie.style.left=Math.min(innerWidth-130,Math.max(130,x))+'px';pie.style.top=Math.max(70,y)+'px';pie.classList.add('open');
+  const no=!!(pl&&pl.prog>=1)||!free(pieAt.cell.cx,pieAt.cell.cz,1.2)||Math.abs(pieAt.cell.cx)>DIGH-4||Math.abs(pieAt.cell.cz)>DIGH-4;
+  pDig.disabled=pSemi.disabled=no;pDig.textContent=pl&&pl.prog>=1?'🌱 Уже вскопано':'🟫 Грядка квадрат';pSemi.hidden=!!(pl&&pl.prog>=1);
+  pieAt.semiDir=semiDirFor(pieAt.cell);showPreview(pieAt.cell,'sq');pie.style.left=Math.min(innerWidth-130,Math.max(130,x))+'px';pie.style.top=Math.max(70,y)+'px';pie.classList.add('open');
 }
 document.getElementById('pGo').onclick=()=>{const p=pieAt;closePie();walkTo(p.x,p.z)};
-pDig.onclick=()=>{const p=pieAt;closePie();startDig(p.cell)};
+pDig.onclick=()=>{const p=pieAt;closePie();startDig(p.cell,'sq',[1,0])};
+pSemi.onclick=()=>{const p=pieAt;closePie();startDig(p.cell,'semi',p.semiDir)};
+pSemi.onpointerenter=pSemi.onfocus=()=>pieAt&&showPreview(pieAt.cell,'semi',pieAt.semiDir);
+pDig.onpointerenter=pDig.onfocus=()=>pieAt&&showPreview(pieAt.cell,'sq');
 
 // ================= digging a garden bed =================
 const plots=new Map();
-const soilTex=texLoader.load(murl('t_forest','jpg'));soilTex.wrapS=soilTex.wrapT=THREE.RepeatWrapping;soilTex.colorSpace=THREE.SRGBColorSpace;soilTex.repeat.set(1.2,1.2);
+const soilTex=texLoader.load(murl('t_forest','jpg'));soilTex.wrapS=soilTex.wrapT=THREE.RepeatWrapping;soilTex.colorSpace=THREE.SRGBColorSpace;
 const soilMat=new THREE.MeshStandardMaterial({map:soilTex,color:0xb08a68,roughness:1,vertexColors:true});
-function paintDig(c,v){  // write the bed into the mask so grass disappears and the ground turns to soil
-  const px=m=>Math.round((m+DIGH)/(2*DIGH)*DIGN);const x0=px(c.cx-1.4),x1=px(c.cx+1.4),z0=px(c.cz-1.4),z1=px(c.cz+1.4);
-  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const wx=(x/DIGN)*2*DIGH-DIGH-c.cx,wz=(z/DIGN)*2*DIGH-DIGH-c.cz;
-    const e=1-sm(.85,1.35,Math.max(Math.abs(wx),Math.abs(wz))),i=(z*DIGN+x)*4;digData[i]=Math.max(digData[i],Math.round(255*v*e))}
+// shape distance: <1 inside the bed. 'semi' = half-oval with its flat side toward dir
+function shapeR(shape,dir,x,z){
+  if(shape!=='semi')return Math.max(Math.abs(x),Math.abs(z));
+  const [dx,dz]=dir,u=x*dx+z*dz,v=-x*dz+z*dx;return Math.max(Math.hypot(v,(1-Math.min(u,1))/2),u);
+}
+function semiDirFor(c){  // flat side toward a neighbouring bed, otherwise toward the walker
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(plots.has((c.cx+dx*2)+','+(c.cz+dz*2)))return [dx,dz];
+  const hx=hero.position.x-c.cx,hz=hero.position.z-c.cz;return Math.abs(hx)>Math.abs(hz)?[Math.sign(hx)||1,0]:[0,Math.sign(hz)||1];
+}
+function bedField(wx,wz){  // 0..1 how much dug bed is here (all beds together)
+  let v=0;const cx=Math.floor(wx/2)*2+1,cz=Math.floor(wz/2)*2+1;
+  for(let i=-2;i<=2;i+=2)for(let j=-2;j<=2;j+=2){const pl=plots.get((cx+i)+','+(cz+j));if(!pl||!pl.prog)continue;
+    const r=shapeR(pl.shape,pl.dir,wx-pl.c.cx,wz-pl.c.cz);v=Math.max(v,pl.prog*(1-sm(.82,1.06,r)))}
+  return v;
+}
+function paintDig(c){  // write the beds into the mask so grass disappears and the ground turns to soil
+  const px=m=>Math.round((m+DIGH)/(2*DIGH)*DIGN);const x0=px(c.cx-1.6),x1=px(c.cx+1.6),z0=px(c.cz-1.6),z1=px(c.cz+1.6);
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const wx=(x/DIGN)*2*DIGH-DIGH,wz=(z/DIGN)*2*DIGH-DIGH,i=(z*DIGN+x)*4;
+    digData[i]=Math.max(digData[i],Math.round(255*Math.min(1,bedField(wx,wz)*1.3)))}
   digTex.needsUpdate=true;
 }
-function makePlot(c){
-  const g=new THREE.PlaneGeometry(2.2,2.2,22,44);g.rotateX(-Math.PI/2);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));const m=new THREE.Mesh(g,soilMat);m.receiveShadow=true;m.castShadow=false;
-  m.position.set(c.cx,0,c.cz);scene.add(m);const pl={c,mesh:m,prog:0};plots.set(c.cx+','+c.cz,pl);shapePlot(pl);return pl;
+function makePlot(c,shape,dir){
+  const g=new THREE.PlaneGeometry(2.4,2.4,24,24);g.rotateX(-Math.PI/2);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(c.cx+g.attributes.position.getX(i))*.45,(c.cz+g.attributes.position.getZ(i))*.45);  // world-space texture: no seams
+  const m=new THREE.Mesh(g,soilMat);m.receiveShadow=true;m.position.set(c.cx,0,c.cz);scene.add(m);
+  const pl={c,shape,dir,mesh:m,prog:0};plots.set(c.cx+','+c.cz,pl);return pl;
 }
-function shapePlot(pl){  // rows of furrows rise as the bed is dug
-  const p=pl.mesh.geometry.attributes.position,c=pl.c;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),e=1-sm(.75,1.1,Math.max(Math.abs(x),Math.abs(z)));
-    const rows=.5+.5*Math.cos(z/2.2*Math.PI*2*4),bump=.02*Math.sin(x*9+z*5)*Math.sin(x*4-z*7);
-    p.setY(i,height(c.cx+x,c.cz+z)+e*pl.prog*(.04+.11*rows+bump)-(1-e)*.03+.005);
-    const sh=1-e*pl.prog*(.45-.4*rows);pl.mesh.geometry.attributes.color.setXYZ(i,sh,sh*.97,sh*.94)}
-  p.needsUpdate=true;pl.mesh.geometry.attributes.color.needsUpdate=true;pl.mesh.geometry.computeVertexNormals();
+function shapePlot(pl){  // furrow rows follow world lines, so neighbouring beds continue each other
+  const p=pl.mesh.geometry.attributes.position,col=pl.mesh.geometry.attributes.color,c=pl.c;
+  for(let i=0;i<p.count;i++){const wx=c.cx+p.getX(i),wz=c.cz+p.getZ(i),f=bedField(wx,wz);
+    const rows=.5+.5*Math.cos(wz*Math.PI*4),bump=.018*Math.sin(wx*9+wz*5)*Math.sin(wx*4-wz*7);
+    p.setY(i,f<.01?height(wx,wz)-.1:height(wx,wz)+f*(.04+.1*rows+bump)+.004);
+    const sh=1-f*(.45-.4*rows);col.setXYZ(i,sh,sh*.97,sh*.94)}
+  p.needsUpdate=true;col.needsUpdate=true;pl.mesh.geometry.computeVertexNormals();
 }
+function reshapeAround(c){for(let i=-2;i<=2;i+=2)for(let j=-2;j<=2;j+=2){const q=plots.get((c.cx+i)+','+(c.cz+j));if(q)shapePlot(q)}}
+
 const shovel=(()=>{const g=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x9a6a3a,roughness:.8}),steel=new THREE.MeshStandardMaterial({color:0x9aa3a8,metalness:.7,roughness:.35});
   const h=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,1,8),wood);h.position.y=-.5;g.add(h);
   const grip=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.14,6),wood);grip.rotation.z=Math.PI/2;grip.position.y=.02;g.add(grip);
@@ -425,11 +456,11 @@ const clods=(()=>{const N=80,m=new THREE.InstancedMesh(new THREE.IcosahedronGeom
   return{burst(x,y,z,dx,dz){for(let i=0;i<9;i++){const q=ps[k++%N];q.p.set(x,y,z);q.v.set(dx*(1+rnd())+(rnd()-.5)*1.2,2+rnd()*1.6,dz*(1+rnd())+(rnd()-.5)*1.2);q.life=1.2}},
     update(dt){ps.forEach((q,i)=>{if(q.life>0){q.life-=dt;q.v.y-=9.8*dt;q.p.addScaledVector(q.v,dt);const g=height(q.p.x,q.p.z);if(q.p.y<g){q.p.y=g;q.v.set(0,0,0)}}
       o.position.copy(q.p);o.scale.setScalar(q.life>0?Math.min(1,q.life*3)*(.6+(i%5)*.2):0);o.rotation.set(i,i*2,0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.instanceMatrix.needsUpdate=true}}})();
-function startDig(c){
+function startDig(c,shape='sq',dir=[1,0]){
   const p=hero.position;let dx=p.x-c.cx,dz=p.z-c.cz;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;
   // stand just outside the bed, on the side we come from
   walkTo(c.cx+dx*1.4,c.cz+dz*1.4);
-  onArrive=()=>{const pl=plots.get(c.cx+','+c.cz)||makePlot(c);hero.rotation.y=Math.atan2(c.cx-hero.position.x,c.cz-hero.position.z);
+  onArrive=()=>{const pl=plots.get(c.cx+','+c.cz)||makePlot(c,shape,dir);hero.rotation.y=Math.atan2(c.cx-hero.position.x,c.cz-hero.position.z);
     dig={pl,t:-.6,strokes:0,hit:false};shovel.visible=true;playAnim('Interact')};
 }
 function stopDig(){if(dig){dig=null;shovel.visible=false}}
@@ -441,12 +472,12 @@ function updateDig(dt){
     if(dig.strokes>=STROKES){stopDig();playAnim('idle');if(acts.Wave){const w=acts.Wave;w.setLoop(THREE.LoopOnce,1);cur.crossFadeTo(w.reset().play(),.2,false);cur=w}return}
     const a=acts.Interact;a.setLoop(THREE.LoopOnce,1);a.reset().play();if(cur!==a)cur.crossFadeTo(a,.15,false);cur=a}
   const ph=Math.max(0,dig.t)/STROKE_T,push=Math.sin(Math.min(1,ph*1.6)*Math.PI);   // shovel goes down and comes back up
-  if(!dig.hit&&ph>.45){dig.hit=true;const pl=dig.pl;pl.prog=Math.min(1,pl.prog+1/STROKES);shapePlot(pl);paintDig(pl.c,pl.prog);
+  if(!dig.hit&&ph>.45){dig.hit=true;const pl=dig.pl;pl.prog=Math.min(1,pl.prog+1/STROKES);reshapeAround(pl.c);paintDig(pl.c);
     _tip.copy(hero.position).addScaledVector(fwd,.85);clods.burst(_tip.x,height(_tip.x,_tip.z)+.05,_tip.z,-fwd.x*.8,-fwd.z*.8)}
-  const wrist=body.getObjectByName('WristR')||body.getObjectByName('Wrist.R');
+  const wrist=body.getObjectByName('Middle1R')||body.getObjectByName('WristR');
   if(wrist)wrist.getWorldPosition(_wv);else _wv.copy(hero.position).y+=1;
-  _tip.copy(hero.position).addScaledVector(fwd,.65+.25*push);_tip.y=height(_tip.x,_tip.z)-.12*push;
-  _dir.subVectors(_tip,_wv).normalize();shovel.position.copy(_wv);shovel.quaternion.setFromUnitVectors(DOWN,_dir);
+  _tip.copy(hero.position).addScaledVector(fwd,.55+.3*push);_tip.y=height(_tip.x,_tip.z)-.12*push;
+  _dir.subVectors(_tip,_wv).normalize();shovel.position.copy(_wv).addScaledVector(_dir,-.28);shovel.quaternion.setFromUnitVectors(DOWN,_dir);
 }
 
 el.addEventListener('pointerdown',e=>{who.classList.remove('open');wear.setAttribute('aria-expanded','false');el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button});
@@ -511,7 +542,7 @@ renderer.setAnimationLoop(()=>{
 document.getElementById('load').style.opacity=0;setTimeout(()=>document.getElementById('load').remove(),700);
 // later actions (sit, garden, open door...) call doAction('Interact') etc.
 const doAction=name=>{const m=MOVES.find(x=>x[0]===name);if(m)doMove(m)};
-window.__dbg={startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
+window.__dbg={digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
 </script>
 </body>
 </html>
