@@ -55,7 +55,7 @@ body.building #inv{display:none}
 #bpanel{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom));pointer-events:none}
 #bpanel.open{display:flex}
 #bbody{pointer-events:auto;width:min(1100px,100%);display:flex;gap:8px;align-items:stretch;background:linear-gradient(#f7fbff,#e3eef7);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:8px;max-width:100%;border:2px solid #fff}
-#bcats{display:grid;grid-template-columns:repeat(4,58px);gap:4px;align-content:start}
+#bcats{display:grid;grid-template-columns:repeat(5,58px);gap:4px;align-content:start}
 #bcats button{border:0;border-radius:12px;background:#fff;padding:5px 2px;font:inherit;font-size:11px;cursor:pointer;color:#1d3550;display:grid;justify-items:center;gap:1px}
 #bcats svg{width:26px;height:26px}
 #bcats button[aria-pressed=true] svg{stroke:#fff}
@@ -64,6 +64,7 @@ body.building #inv{display:none}
 .tile{flex:0 0 auto;width:84px;border:0;border-radius:12px;background:#fff;padding:4px 4px 6px;font:inherit;font-size:11px;cursor:pointer;color:#1d3550;display:grid;justify-items:center;gap:3px;box-shadow:inset 0 0 0 1px #c9dbea}
 .tile img{width:76px;height:76px;border-radius:8px;background:linear-gradient(#cfe6f7,#eaf4fb)}
 .tile[aria-pressed=true]{box-shadow:inset 0 0 0 3px #3d8fd6;background:#eaf4ff}
+#bmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}#bsub{display:flex;gap:4px;overflow-x:auto;flex:0 0 auto}#bsub:empty{display:none}#bsub button{border:0;border-radius:999px;background:#fff;padding:4px 10px;font:inherit;font-size:12px;color:#1d3550;white-space:nowrap;cursor:pointer;box-shadow:inset 0 0 0 1px #c9dbea}#bsub button[aria-pressed=true]{background:#3d8fd6;color:#fff;box-shadow:none}
 #bside{display:grid;gap:6px;align-content:start;grid-template-columns:repeat(2,60px)}
 #bside button{border:0;border-radius:12px;background:#fff;width:60px;min-height:52px;padding:6px 2px;font:inherit;font-size:20px;cursor:pointer;color:#1d3550;display:grid;justify-items:center}
 #bside span{font-size:11px}
@@ -75,7 +76,7 @@ body.building #inv{display:none}
 #bpanel button:focus-visible{outline:3px solid #2e7d32}
 #btip{pointer-events:none;text-align:center;font-size:13px;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 10px;max-width:560px}
 body.building #hint,body.building #me,body.building #wear{display:none}
-@media (max-height:500px){#bpanel{gap:3px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#bbody{padding:4px;gap:5px;border-radius:14px}#bcats{grid-template-columns:repeat(4,38px);gap:3px}#bcats button{padding:5px 0;border-radius:9px}#bcats span{display:none}#bcats svg{width:24px;height:24px}.tile{width:62px;padding:2px 2px 3px;font-size:9.5px;gap:1px;border-radius:9px}.tile img{width:56px;height:46px;object-fit:cover}#bside{grid-template-columns:repeat(3,44px);gap:3px}#bside button{width:44px;min-height:40px;padding:2px;font-size:15px;border-radius:9px}#bside span{font-size:8.5px}#btip{font-size:11px;padding:2px 8px}}
+@media (max-height:500px){#bpanel{gap:3px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#bbody{padding:4px;gap:5px;border-radius:14px}#bcats{grid-template-columns:repeat(5,38px);gap:3px}#bsub button{padding:2px 8px;font-size:11px}#bcats button{padding:5px 0;border-radius:9px}#bcats span{display:none}#bcats svg{width:24px;height:24px}.tile{width:62px;padding:2px 2px 3px;font-size:9.5px;gap:1px;border-radius:9px}.tile img{width:56px;height:46px;object-fit:cover}#bside{grid-template-columns:repeat(3,44px);gap:3px}#bside button{width:44px;min-height:40px;padding:2px;font-size:15px;border-radius:9px}#bside span{font-size:8.5px}#btip{font-size:11px;padding:2px 8px}}
 @media (max-width:640px) and (min-height:501px){#bcats{grid-template-columns:repeat(2,54px)}#bside{grid-template-columns:repeat(1,56px)}.tile{width:72px}.tile img{width:62px;height:62px}}
 #wear{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #wear:focus-visible{outline:3px solid #2e7d32}
@@ -86,11 +87,11 @@ body.building #hint,body.building #me,body.building #wear{display:none}
 <div id="load">Загружаю мир… (около 18 МБ)</div>
 <div id="hint">Нажми на землю и выбери: идти или копать грядку. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
 <button id="build" type="button" aria-label="Строить" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#b5651d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/></svg></button>
-<div id="bpanel" role="toolbar" aria-label="Строительство"><div id="btip"></div><div id="bbody"><nav id="bcats" aria-label="Разделы"></nav><div id="bitems"></div><div id="bside"><button type="button" id="bundo" disabled title="Отменить">↶<span>Отменить</span></button><button type="button" id="brot" title="Повернуть">⟳<span>Повернуть</span></button><button type="button" id="wlow" aria-pressed="false" title="Стены ниже">▤<span>Стены ниже</span></button><button type="button" id="bmin" aria-pressed="false" title="Спрятать">▾<span>Спрятать</span></button><button type="button" id="bdone">✓<span>Готово</span></button></div></div></div>
+<div id="bpanel" role="toolbar" aria-label="Строительство"><div id="btip"></div><div id="bbody"><nav id="bcats" aria-label="Разделы"></nav><div id="bmid"><div id="bsub"></div><div id="bitems"></div></div><div id="bside"><button type="button" id="bundo" disabled title="Отменить">↶<span>Отменить</span></button><button type="button" id="brot" title="Повернуть">⟳<span>Повернуть</span></button><button type="button" id="wlow" aria-pressed="false" title="Стены ниже">▤<span>Стены ниже</span></button><button type="button" id="bmin" aria-pressed="false" title="Спрятать">▾<span>Спрятать</span></button><button type="button" id="bdone">✓<span>Готово</span></button></div></div></div>
 <button id="wear" type="button" aria-label="Выбрать персонажа" aria-expanded="false"><img alt=""></button>
 <div id="who" role="menu" aria-label="Персонажи"></div>
 <div id="pie" role="menu"></div>
-<div id="inv" aria-label="Сумка"><div id="hunger"><span>Сытость</span><div><i id="hbar"></i></div></div><div id="invItems"></div></div>
+<div id="inv" aria-label="Сумка"><div id="hunger"><span>Сытость</span><b id="coins" style="margin-left:6px;font-size:13px">🪙 20</b><div><i id="hbar"></i></div></div><div id="invItems"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="turn"><div>📱↻<p>Поверни телефон боком — так всё меню стройки поместится.</p><button type="button" id="turnOk">Продолжить так</button></div></div>
 <div id="friends" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:14px;padding:5px 12px;font:14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5"></div>
@@ -104,7 +105,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',k_wallDoorway:'80335fa25934f8b25f906a3ab1f41619',k_doorway:'73a430ea349846576e35a2722964caa7',k_doorwayFront:'d127d940723e67556c162065dfd41b07',k_wallWindow:'86c5d226c1c9fde0ee67c63e1828689f',k_wallWindowSlide:'61855d129cfbe32a9c0ecb09b105af91',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc',kit:'7977813e01e6fd9ef6214e388566e30a',yard:'b729f1d246de85cf7b2799344d6cdcc3'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',k_wallDoorway:'80335fa25934f8b25f906a3ab1f41619',k_doorway:'73a430ea349846576e35a2722964caa7',k_doorwayFront:'d127d940723e67556c162065dfd41b07',k_wallWindow:'86c5d226c1c9fde0ee67c63e1828689f',k_wallWindowSlide:'61855d129cfbe32a9c0ecb09b105af91',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc',kit:'7977813e01e6fd9ef6214e388566e30a',yard:'b729f1d246de85cf7b2799344d6cdcc3',kit3:'28920223201848f37f8e8674543fdabd'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -331,9 +332,9 @@ function variants(src,targetH){
 // ================= load models =================
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
-const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump,k1,k2,k3,k4,k5,kitAll,yardAll]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump','k_wallDoorway','k_doorway','k_doorwayFront','k_wallWindow','k_wallWindowSlide','kit','yard'].map(n=>load(murl(n))));
+const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump,k1,k2,k3,k4,k5,kitAll,yardAll,kit3All]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump','k_wallDoorway','k_doorway','k_doorwayFront','k_wallWindow','k_wallWindowSlide','kit','yard','kit3'].map(n=>load(murl(n))));
 addClumps(gClump);
-for(const sc of [...kitAll.scenes,...yardAll.scenes])PACK[sc.name.replace(/^[a-z]_/,'')]=sc;
+for(const sc of [...kitAll.scenes,...yardAll.scenes,...kit3All.scenes])PACK[sc.name.replace(/^[a-z]_/,'')]=sc;
 Object.assign(KIT,{k_wallDoorway:k1,k_doorway:k2,k_doorwayFront:k3,k_wallWindow:k4,k_wallWindowSlide:k5});
 const D=mobile?.6:1;   // fewer objects on phones
 scatter(prep(tA,9),spots(500*D,4,w=>w.forest*.8+w.grass*.12),.75,1.3,.6);
@@ -464,6 +465,9 @@ function tap(x,y){
   const fh=ray.intersectObjects(floorMeshes,false)[0];
   if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/kitchenStove|campfire_stones/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
     openPie(x,y,RECIPES.map(r=>({label:`<img class="pi" alt="" src="${foodById(r.id).thumb||''}">${r.n} <small>(${r.need.map(n=>foodById(n).n.toLowerCase()).join(' + ')})</small>`,off:!canCook(r),fn:()=>startCook(fu,r)})));return}
+  {const eh=ray.intersectObjects(eggs.map(e=>e.g),true)[0];if(eh){const e=eggs.find(q=>{let o=eh.object;while(o){if(o===q.g)return true;o=o.parent}return false});if(e){pickEgg(e);return}}}
+  if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&fh.object.userData.ref.fu.name==='pond'){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};openPie(x,y,[{label:'🎣 Рыбачить',fn:()=>startFish(fu)}]);return}
+  if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&fh.object.userData.ref.fu.name==='stall'){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};shopMenu(fu,x,y);return}
   if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/^bed|tent_/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
     openPie(x,y,[{label:'😴 Лечь спать до утра',fn:()=>startSleep(fu)},{label:'🚶 Идти сюда',fn:()=>walkTo(fu.x+1.3,fu.z)}]);return}
   const h=groundAt(x,y);if(!h)return;
@@ -566,7 +570,7 @@ el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
     cam.dist*=gest.d/d;let da=ang-gest.ang;da=Math.atan2(Math.sin(da),Math.cos(da));cam.az+=da;panBy(cx-gest.cx,cy-gest.cy);Object.assign(gest,{d,ang,cx,cy})}});
 const up=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
   if(drawing){drawEnd();return}
-  if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8){if(tool==='del')demolish(p.x,p.y);else if(tool==='door'||tool==='win')placeOpening(p.x,p.y,curItem);else if(tool==='furn')placeFurniture(p.x,p.y,curItem);else if(tool==='stairs')placeStairs(p.x,p.y);return}
+  if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8){if(tool==='del')demolish(p.x,p.y);else if(tool==='door'||tool==='win')placeOpening(p.x,p.y,curItem);else if(tool==='furn')placeFurniture(p.x,p.y,curItem);else if(tool==='paint')paintWall(p.x,p.y,curItem.style);else if(tool==='floor')paintFloor(p.x,p.y,curItem.style);else if(tool==='stairs')placeStairs(p.x,p.y);return}
   if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8)return;
   if(!gest&&p.b===0&&Math.hypot(p.x-p.sx,p.y-p.sy)<8&&performance.now()-p.t<400)tap(p.x,p.y);
   if(ptrs.size===0)gest=null};
@@ -586,11 +590,28 @@ const TEX={
   wood:canvasTex(g=>{for(let i=0;i<8;i++){const y=i*32,l=150+((i*37)%30);g.fillStyle=`rgb(${l+40},${l},${l-50})`;g.fillRect(0,y,256,32);g.fillStyle='rgba(60,35,15,.35)';g.fillRect(0,y,256,2);
     g.fillRect((i*97)%256,y,2,32);for(let k=0;k<12;k++){g.fillStyle=`rgba(90,55,25,${.05+(k%3)*.03})`;g.fillRect(0,y+4+k*2,256,1)}}}),
   tile:canvasTex(g=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){const l=200+((x*7+y*13)%5)*6;g.fillStyle=`rgb(${l},${l-6},${l-16})`;g.fillRect(x*64,y*64,64,64);g.strokeStyle='#9b9387';g.lineWidth=3;g.strokeRect(x*64,y*64,64,64)}}),
+    stripes:canvasTex(g=>{g.fillStyle='#f3ead8';g.fillRect(0,0,256,256);for(let x=0;x<256;x+=32){g.fillStyle='#a9c6de';g.fillRect(x,0,14,256);g.fillStyle='#d9e6f0';g.fillRect(x+16,0,3,256)}}),
+  flowers:canvasTex(g=>{g.fillStyle='#f6d9d6';g.fillRect(0,0,256,256);const fl=(x,y,c)=>{g.fillStyle=c;for(let i=0;i<5;i++){const a=i*1.2566;g.beginPath();g.arc(x+Math.cos(a)*7,y+Math.sin(a)*7,6,0,7);g.fill()}g.fillStyle='#f5c542';g.beginPath();g.arc(x,y,4,0,7);g.fill()};
+    for(let y=0;y<4;y++)for(let x=0;x<4;x++){fl(x*64+32+(y%2)*32-16,y*64+32,['#e7849a','#ffffff','#d76f8a'][(x+y)%3]);g.fillStyle='#7fb07a';g.fillRect(x*64+((y%2)?48:16)-1,y*64+46,2,12)}}),
+  dots:canvasTex(g=>{g.fillStyle='#f7e7a6';g.fillRect(0,0,256,256);g.fillStyle='#fffaf0';for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.beginPath();g.arc(x*32+16+(y%2)*16,y*32+16,6,0,7);g.fill()}}),
+  stars:canvasTex(g=>{g.fillStyle='#2e3f6e';g.fillRect(0,0,256,256);const st=(x,y,r)=>{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fill()};
+    for(let i=0;i<14;i++){g.fillStyle=i%3?'#ffd75e':'#ffffff';st((i*73)%256,(i*151)%256,i%3?11:6)}g.fillStyle='#fff';for(let i=0;i<40;i++)g.fillRect((i*97)%256,(i*57)%256,2,2)}),
+  checks:canvasTex(g=>{g.fillStyle='#e9f3e6';g.fillRect(0,0,256,256);g.fillStyle='rgba(120,180,130,.45)';for(let i=0;i<256;i+=64){g.fillRect(i,0,24,256);g.fillRect(0,i,256,24)}g.fillStyle='rgba(230,150,140,.5)';for(let i=40;i<256;i+=64){g.fillRect(i,0,4,256);g.fillRect(0,i,256,4)}}),
+  bathtile:canvasTex(g=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){const l=236+((x*5+y*3)%4)*4;g.fillStyle=`rgb(${l-10},${l},${l+4})`;g.fillRect(x*32,y*32,32,32);g.strokeStyle='#b7c7cf';g.lineWidth=2;g.strokeRect(x*32,y*32,32,32)}}),
+  stone:canvasTex(g=>{g.fillStyle='#8d877d';g.fillRect(0,0,256,256);for(let r=0;r<6;r++)for(let k=-1;k<5;k++){const x=k*60+(r%2)*30,l=150+((r*7+k*5)%7)*10;g.fillStyle=`rgb(${l},${l-6},${l-16})`;g.beginPath();g.roundRect(x+3,r*43+3,54,37,10);g.fill()}}),
+  darkwood:canvasTex(g=>{for(let i=0;i<8;i++){const y=i*32,l=80+((i*29)%24);g.fillStyle=`rgb(${l+30},${l},${l-25})`;g.fillRect(0,y,256,32);g.fillStyle='rgba(20,10,5,.45)';g.fillRect(0,y,256,2);g.fillRect((i*83)%256,y,2,32);for(let k=0;k<10;k++){g.fillStyle='rgba(40,20,8,.12)';g.fillRect(0,y+5+k*2.5,256,1)}}}),
+  parquet:canvasTex(g=>{g.fillStyle='#b98a55';g.fillRect(0,0,256,256);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const l=170+((x*3+y*5)%4)*12;g.fillStyle=`rgb(${l},${l-50},${l-100})`;
+    for(let k=0;k<4;k++){if((x+y)%2)g.fillRect(x*64,y*64+k*16,64,15);else g.fillRect(x*64+k*16,y*64,15,64)}}}),
+  checker:canvasTex(g=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#2b2b30':'#eeeae2';g.fillRect(x*64,y*64,64,64)}}),
+  marble:canvasTex(g=>{g.fillStyle='#ecebe7';g.fillRect(0,0,256,256);g.strokeStyle='rgba(140,140,150,.35)';for(let i=0;i<14;i++){g.lineWidth=1+(i%3);g.beginPath();let x=(i*41)%256,y=0;g.moveTo(x,y);while(y<256){x+=Math.sin(y*.05+i)*6;y+=8;g.lineTo(x,y)}g.stroke()}g.strokeStyle='#c9c6bd';g.lineWidth=2;g.strokeRect(0,0,128,128);g.strokeRect(128,128,128,128);g.strokeRect(128,0,128,128);g.strokeRect(0,128,128,128)}),
+  carpetBlue:canvasTex(g=>{g.fillStyle='#6f93c4';g.fillRect(0,0,256,256);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${i%2?255:20},${i%2?255:40},${i%2?255:90},.07)`;g.fillRect((i*131)%256,(i*71)%256,2,2)}}),
+  carpetPink:canvasTex(g=>{g.fillStyle='#e7a7b7';g.fillRect(0,0,256,256);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${i%2?255:120},${i%2?255:40},${i%2?255:60},.07)`;g.fillRect((i*131)%256,(i*71)%256,2,2)}}),
   brick:canvasTex(g=>{g.fillStyle='#d8cfc2';g.fillRect(0,0,256,256);for(let r=0;r<8;r++)for(let k=-1;k<5;k++){const x=k*64+(r%2)*32,l=150+((r*5+k*3)%6)*9;g.fillStyle=`rgb(${l+40},${l-40},${l-60})`;g.fillRect(x+3,r*32+3,58,26)}})
 };
-const WALL_STYLES={white:{n:'Белая',c:0xf2ebdc},beige:{n:'Бежевая',c:0xe0c9a0},blue:{n:'Голубая',c:0xb3cde3},pink:{n:'Розовая',c:0xefc3bd},green:{n:'Мятная',c:0xc4e0c6},brick:{n:'Кирпич',c:0xffffff,map:'brick'}};
+const WALL_STYLES={white:{n:'Белая',c:0xf2ebdc},beige:{n:'Бежевая',c:0xe0c9a0},blue:{n:'Голубая',c:0xb3cde3},pink:{n:'Розовая',c:0xefc3bd},green:{n:'Мятная',c:0xc4e0c6},brick:{n:'Кирпич',c:0xffffff,map:'brick'},stripes:{n:'Полоски',c:0xffffff,map:'stripes'},flowers:{n:'Цветочки',c:0xffffff,map:'flowers'},dots:{n:'Горошек',c:0xffffff,map:'dots'},stars:{n:'Звёзды',c:0xffffff,map:'stars'},checks:{n:'Клетка',c:0xffffff,map:'checks'},bathtile:{n:'Кафель',c:0xffffff,map:'bathtile'},stone:{n:'Камень',c:0xffffff,map:'stone'}};
+const BASIC_WALLS=['white','beige','blue','pink','green','brick'];
 const wallMats={};function wallMat(st){if(!wallMats[st]){const s=WALL_STYLES[st];wallMats[st]=new THREE.MeshStandardMaterial({color:s.c,map:s.map?TEX[s.map]:null,roughness:.9})}return wallMats[st]}
-const FLOOR_STYLES={wood:{n:'Доски',map:'wood'},tile:{n:'Плитка',map:'tile'}};
+const FLOOR_STYLES={wood:{n:'Доски',map:'wood'},darkwood:{n:'Тёмные доски',map:'darkwood'},parquet:{n:'Паркет',map:'parquet'},tile:{n:'Плитка',map:'tile'},checker:{n:'Шахматка',map:'checker'},marble:{n:'Мрамор',map:'marble'},carpetBlue:{n:'Синий ковролин',map:'carpetBlue'},carpetPink:{n:'Розовый ковролин',map:'carpetPink'}};
 const floorMats={};function floorMat(st){return floorMats[st]||(floorMats[st]=new THREE.MeshStandardMaterial({map:TEX[FLOOR_STYLES[st].map],roughness:.7}))}
 const matStone=new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:.95}),matCap=new THREE.MeshStandardMaterial({color:0xd9cdb5,roughness:.9}),
   matGhost=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.45,depthWrite:false}),matBad=new THREE.MeshBasicMaterial({color:0xff6a5a,transparent:true,opacity:.45,depthWrite:false});
@@ -610,7 +631,7 @@ function makeFoundation(x0,z0,x1,z1,style='wood',fh=FH){
   const fl=new THREE.BoxGeometry(w,.04,d);const uv=fl.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/2,uv.getY(i)*d/2);
   const floor=new THREE.Mesh(fl,floorMat(style));floor.position.set((x0+x1)/2,top-.02,(z0+z1)/2);
   for(const m of [body,floor]){m.castShadow=m.receiveShadow=true;g.add(m)}scene.add(g);
-  const f={id:nextId++,kind:'found',x0,z0,x1,z1,top,group:g,style,fh};body.userData.ref=floor.userData.ref=f;floorMeshes.push(floor,body);foundations.push(f);paintCover(x0,z0,x1,z1,255);
+  const f={id:nextId++,kind:'found',x0,z0,x1,z1,top,group:g,style,fh,floorMesh:floor};body.userData.ref=floor.userData.ref=f;floorMeshes.push(floor,body);foundations.push(f);paintCover(x0,z0,x1,z1,255);
   if(!quiet){rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}return f;
 }
 let quiet=false;
@@ -649,12 +670,13 @@ function rebuildWalls(){
   doors.length=0;const seen=new Set();
   // plain walls: merge straight runs with the same colour and the same footing
   for(const [k,e] of edges){if(e.op||seen.has(k))continue;const [o,x,z]=eparse(k);const step=o==='h'?[1,0]:[0,1],fid=(edgeFound(o,x,z)||{}).id;
-    const same=(xx,zz)=>{const q=edges.get(ekey(o,xx,zz));return q&&!q.op&&q.style===e.style&&(edgeFound(o,xx,zz)||{}).id===fid};
+    const wk=q=>(q.wp&&q.wp.p||'')+'|'+(q.wp&&q.wp.n||''),same=(xx,zz)=>{const q=edges.get(ekey(o,xx,zz));return q&&!q.op&&q.style===e.style&&wk(q)===wk(e)&&(edgeFound(o,xx,zz)||{}).id===fid};
     let sx=x,sz=z;while(same(sx-step[0],sz-step[1])){sx-=step[0];sz-=step[1]}
     let len=0,keys=[];while(same(sx+step[0]*len,sz+step[1]*len)){const kk=ekey(o,sx+step[0]*len,sz+step[1]*len);keys.push(kk);seen.add(kk);len++}
     const {base,bottom}=wallSpan(o,sx,sz,len),H=base+WH-bottom,g=new THREE.Group();
     g.position.set(sx+(o==='h'?len/2:0),bottom,sz+(o==='h'?0:len/2));g.rotation.y=o==='h'?0:Math.PI/2;
-    const geo=new THREE.BoxGeometry(len+WT,H,WT);geo.translate(0,H/2,0);const m=new THREE.Mesh(geo,wallMat(e.style));
+    const geo=new THREE.BoxGeometry(len+WT,H,WT);geo.translate(0,H/2,0);{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(len+WT)/1.3,uv.getY(i)*H/1.3)}
+    const bm=wallMat(e.style),m=new THREE.Mesh(geo,[bm,bm,bm,bm,wallMat((e.wp&&e.wp.p)||e.style),wallMat((e.wp&&e.wp.n)||e.style)]);
     const cap=new THREE.Mesh(new THREE.BoxGeometry(len+WT+.02,.05,WT+.03),matCap);cap.position.y=H;
     for(const q of [m,cap]){q.castShadow=q.receiveShadow=true;q.userData={isWall:true,ref:{kind:'run',o,keys}};g.add(q);floorMeshes.push(q)}
     g.userData.lowY=(base-bottom+.7)/H;wallGroup.add(g);wallObstacles(o,sx,sz,len);
@@ -663,7 +685,7 @@ function rebuildWalls(){
   for(const [id,op] of openings){const {o,x,z,item}=op,e=edges.get(ekey(o,x,z));if(!e)continue;
     const {base,bottom}=wallSpan(o,x,z,2),g=new THREE.Group();g.position.set(x,base,z);g.rotation.y=o==='h'?0:-Math.PI/2;
     const piece=KIT[item.piece].scene.clone(true),inner=new THREE.Group();piece.position.z=.025;inner.add(piece);inner.scale.set(2,WH/1.29,WT/.05);g.add(inner);
-    piece.traverse(q=>{if(q.isMesh){if(q.material.name==='_defaultMat'||q.material.name==='metalDark')q.material=wallMat(e.style);q.castShadow=q.receiveShadow=true;q.userData={isWall:true,ref:{kind:'op',id}};floorMeshes.push(q)}});
+    piece.traverse(q=>{if(q.isMesh){if(q.material.name==='_defaultMat'||q.material.name==='metalDark')q.material=wallMat(e.wp&&e.wp.p&&e.wp.p===e.wp.n?e.wp.p:e.style);q.castShadow=q.receiveShadow=true;q.userData={isWall:true,ref:{kind:'op',id}};floorMeshes.push(q)}});
     if(base>bottom+.02){const f=new THREE.Mesh(new THREE.BoxGeometry(2,base-bottom,WT),wallMat(e.style));f.position.set(1,-(base-bottom)/2,0);f.castShadow=f.receiveShadow=true;f.userData={isWall:true,ref:{kind:'op',id}};floorMeshes.push(f);g.add(f)}
     if(item.leaf){const hinge=new THREE.Group();hinge.position.set(.51,0,0);hinge.scale.set(2,WH/1.29,1.4);const leaf=KIT[item.leaf].scene.clone(true);leaf.position.z=.045;hinge.add(leaf);g.add(hinge);
       leaf.traverse(q=>{if(q.isMesh)q.castShadow=true});doors.push({hinge,x:x+(o==='h'?1:0),z:z+(o==='h'?0:1),a:0})}
@@ -684,6 +706,26 @@ function placeOpening2(sx,sy,item){
     if(e1&&e2&&!e1.op&&!e2.op&&(edgeFound(...eparse(k1))||{}).id===(edgeFound(...eparse(k2))||{}).id){const id=nextId++;
       openings.set(id,{o,x:o==='h'?a:fx,z:o==='h'?fz:a,item,keys:[k1,k2]});e1.op=e2.op=id;rebuildWalls();return true}}
   return false;
+}
+function paintWall(sx,sy,style){
+  ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes.filter(m=>m.userData.isWall),false)[0];if(!h||!h.face)return;
+  const r=h.object.userData.ref;if(r.kind!=='run')return;const n=h.face.normal.clone().transformDirection(h.object.matrixWorld),o=r.o;
+  const along=o==='h'?n.z:n.x;if(Math.abs(along)<.7)return;const side=along>0?'p':'n';
+  const [,x0,z0]=eparse(r.keys[0]);const cell=o==='h'?(side==='p'?[x0,z0]:[x0,z0-1]):(side==='p'?[x0,z0]:[x0-1,z0]);
+  snapshot();
+  const setSide=(k,sd)=>{const e=edges.get(k);if(e)e.wp={...(e.wp||{}),[sd]:style}};
+  if(roomCells.has(cell[0]+','+cell[1])){  // inside a room: paper every wall around that room
+    const seen=new Set([cell.join(',')]),q=[cell];
+    while(q.length&&seen.size<600){const [cx,cz]=q.pop();
+      const nb=[[cx,cz-1,ekey('h',cx,cz)],[cx,cz+1,ekey('h',cx,cz+1)],[cx-1,cz,ekey('v',cx,cz)],[cx+1,cz,ekey('v',cx+1,cz)]];
+      for(const [nx,nz,k] of nb){if(edges.has(k))continue;const id=nx+','+nz;if(!seen.has(id)&&roomCells.has(id)){seen.add(id);q.push([nx,nz])}}}
+    for(const id of seen){const [cx,cz]=id.split(',').map(Number);setSide(ekey('h',cx,cz),'p');setSide(ekey('h',cx,cz+1),'n');setSide(ekey('v',cx,cz),'p');setSide(ekey('v',cx+1,cz),'n')}
+  }else for(const k of r.keys)setSide(k,side);
+  rebuildWalls();
+}
+function paintFloor(sx,sy,style){
+  ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(!h||!h.object.userData.ref)return;
+  const f=h.object.userData.ref;if(f.kind!=='found'||f.style===style)return;snapshot();f.style=style;f.floorMesh.material=floorMat(style);
 }
 function demolish(sx,sy){
   ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(!h||!h.object.userData.ref)return;snapshot();const r=h.object.userData.ref;
@@ -750,14 +792,22 @@ function placeStairs(sx,sy){ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray
   snapshot();if(!makeStairs(f,cx,cz,-ox,-oz)){history.pop();updUndo()}}
 function removeStairs(st){scene.remove(st.group);st.group.traverse(m=>{const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1)});stairs.splice(stairs.indexOf(st),1);paintCover(st.cx,st.cz,st.cx+1,st.cz+1,0);for(const f of foundations)paintCover(f.x0,f.z0,f.x1,f.z1,255)}
 // ---- furniture (Kenney Furniture Kit)
-const FURN=[['bedDouble','Кровать двойная'],['bedSingle','Кровать'],['loungeSofa','Диван'],['loungeSofaCorner','Угловой диван'],['loungeChair','Кресло'],['tableCoffee','Журнальный столик'],
-  ['table','Стол'],['tableRound','Круглый стол'],['chair','Стул'],['chairCushion','Мягкий стул'],['desk','Письменный стол'],['deskCorner','Угловой стол'],['sideTable','Тумбочка'],
-  ['bookcaseOpen','Полка'],['bookcaseClosed','Шкаф'],['cabinetTelevision','Тумба под ТВ'],['televisionModern','Телевизор'],['laptop','Ноутбук'],['radio','Радио'],
-  ['kitchenStove','Плита (готовить)'],['kitchenFridge','Холодильник'],['kitchenFridgeLarge','Большой холодильник'],['kitchenSink','Мойка'],['kitchenCabinet','Кухонная тумба'],['kitchenBar','Барная стойка'],
-  ['toilet','Унитаз'],['bathtub','Ванна'],['bathroomSink','Раковина'],['rugRectangle','Ковёр'],['rugRound','Круглый ковёр'],['lampRoundFloor','Торшер'],['lampSquareFloor','Лампа'],
-  ['pottedPlant','Цветок в горшке'],['plantSmall1','Растение'],['coatRackStanding','Вешалка']];
-const YARD=[['fence_simple','Забор'],['fence_planks','Забор из досок'],['fence_gate','Калитка'],['tree_default','Дерево'],['tree_oak','Дуб'],['tree_fat','Пышное дерево'],['tree_pineRoundA','Ёлка'],['tree_palm','Пальма'],['plant_bush','Куст'],['plant_bushLarge','Большой куст'],['flower_redA','Красные цветы'],['flower_yellowA','Жёлтые цветы'],['flower_purpleA','Сиреневые цветы'],['grass_large','Высокая трава'],['mushroom_red','Мухомор'],['pot_large','Большой горшок'],['pot_small','Горшок'],['campfire_stones','Костёр (готовить)'],['campfire_logs','Дрова'],['log','Бревно'],['log_stack','Поленница'],['stump_round','Пенёк'],['tent_detailedOpen','Палатка (спать)'],['tent_smallOpen','Маленькая палатка'],['rock_largeA','Камень'],['path_stone','Каменная дорожка'],['bridge_wood','Мостик'],['lily_large','Кувшинка'],['sign','Табличка'],['statue_obelisk','Обелиск'],['cactus_short','Кактус'],['crops_cornStageD','Кукуруза'],['crops_wheatStageB','Пшеница']];
-const YSC={tree_default:3.5,tree_oak:3.5,tree_fat:3.5,tree_pineRoundA:3.5,tree_palm:3.5,tent_detailedOpen:2.5,tent_smallOpen:2.5,plant_bushLarge:2.5,statue_obelisk:2.5,flower_redA:3.5,flower_yellowA:3.5,flower_purpleA:3.5,mushroom_red:3,campfire_stones:2.5};
+const FSUB=[['bed','Спальня'],['live','Гостиная'],['kit','Кухня'],['bath','Ванная'],['work','Кабинет'],['light','Свет'],['deco','Декор']];
+const FURN=[['bedDouble','Кровать двойная','bed'],['bedSingle','Кровать','bed'],['bedBunk','Двухъярусная','bed'],['cabinetBed','Тумба у кровати','bed'],['cabinetBedDrawer','Комод','bed'],['sideTable','Тумбочка','bed'],['sideTableDrawers','Тумба с ящиками','bed'],['bookcaseClosed','Шкаф','bed'],['coatRackStanding','Вешалка','bed'],['pillow','Подушка','bed'],['pillowBlue','Голубая подушка','bed'],
+  ['loungeSofa','Диван','live'],['loungeSofaLong','Длинный диван','live'],['loungeSofaCorner','Угловой диван','live'],['loungeDesignSofa','Модный диван','live'],['loungeSofaOttoman','Пуфик','live'],['loungeChair','Кресло','live'],['loungeDesignChair','Модное кресло','live'],['tableCoffee','Журнальный столик','live'],['cabinetTelevision','Тумба под ТВ','live'],['televisionModern','Телевизор','live'],['televisionVintage','Старый телевизор','live'],['bookcaseOpen','Полка','live'],['bookcaseOpenLow','Низкая полка','live'],['speaker','Колонка','live'],['radio','Радио','live'],['bench','Скамейка','live'],['benchCushion','Мягкая скамья','live'],
+  ['kitchenStove','Плита (готовить)','kit'],['kitchenStoveElectric','Электроплита (готовить)','kit'],['kitchenFridge','Холодильник','kit'],['kitchenFridgeLarge','Большой холодильник','kit'],['kitchenSink','Мойка','kit'],['kitchenCabinet','Кухонная тумба','kit'],['kitchenCabinetUpper','Навесной шкаф','kit'],['kitchenBar','Барная стойка','kit'],['stoolBar','Барный стул','kit'],['kitchenMicrowave','Микроволновка','kit'],['kitchenCoffeeMachine','Кофеварка','kit'],['toaster','Тостер','kit'],['kitchenBlender','Блендер','kit'],['table','Стол','kit'],['tableCloth','Стол со скатертью','kit'],['tableRound','Круглый стол','kit'],['tableCross','Стол','kit'],['chair','Стул','kit'],['chairCushion','Мягкий стул','kit'],['chairRounded','Круглый стул','kit'],['chairModernCushion','Модный стул','kit'],['trashcan','Мусорка','kit'],
+  ['toilet','Унитаз','bath'],['bathtub','Ванна','bath'],['shower','Душ','bath'],['showerRound','Круглый душ','bath'],['bathroomSink','Раковина','bath'],['bathroomCabinet','Шкафчик','bath'],['bathroomCabinetDrawer','Тумба в ванную','bath'],['bathroomMirror','Зеркало','bath'],['washer','Стиралка','bath'],['dryer','Сушилка','bath'],
+  ['desk','Письменный стол','work'],['deskCorner','Угловой стол','work'],['chairDesk','Офисный стул','work'],['laptop','Ноутбук','work'],['computerScreen','Монитор','work'],['computerKeyboard','Клавиатура','work'],['books','Книги','work'],['cardboardBoxClosed','Коробка','work'],
+  ['lampRoundFloor','Торшер','light'],['lampSquareFloor','Лампа','light'],['lampRoundTable','Настольная лампа','light'],['lampSquareTable','Ночник','light'],['lampWall','Бра','light'],['lampSquareCeiling','Люстра','light'],['ceilingFan','Вентилятор','light'],
+  ['rugRectangle','Ковёр','deco'],['rugRound','Круглый ковёр','deco'],['pottedPlant','Цветок в горшке','deco'],['plantSmall1','Растение','deco'],['plantSmall2','Кактус в горшке','deco'],['plantSmall3','Росток','deco']];
+const YSUB=[['farm','Ферма'],['fence','Заборы'],['tree','Деревья'],['flow','Цветы'],['rest','Отдых'],['deco','Декор']];
+const YARD=[['coop','Курятник (яйца)','farm'],['pond','Пруд (рыбалка)','farm'],['stall','Лавка (продать, купить)','farm'],['crops_cornStageD','Кукуруза','farm'],['crops_wheatStageB','Пшеница','farm'],
+  ['fence_simple','Забор','fence'],['fence_planks','Забор из досок','fence'],['fence_gate','Калитка','fence'],
+  ['tree_default','Дерево','tree'],['tree_oak','Дуб','tree'],['tree_fat','Пышное дерево','tree'],['tree_pineRoundA','Ёлка','tree'],['tree_palm','Пальма','tree'],['plant_bush','Куст','tree'],['plant_bushLarge','Большой куст','tree'],
+  ['flower_redA','Красные цветы','flow'],['flower_yellowA','Жёлтые цветы','flow'],['flower_purpleA','Сиреневые цветы','flow'],['grass_large','Высокая трава','flow'],['mushroom_red','Мухомор','flow'],['pot_large','Большой горшок','flow'],['pot_small','Горшок','flow'],['lily_large','Кувшинка','flow'],
+  ['campfire_stones','Костёр (готовить)','rest'],['campfire_logs','Дрова','rest'],['tent_detailedOpen','Палатка (спать)','rest'],['tent_smallOpen','Маленькая палатка (спать)','rest'],['log','Бревно','rest'],['log_stack','Поленница','rest'],['stump_round','Пенёк','rest'],
+  ['rock_largeA','Камень','deco'],['path_stone','Каменная дорожка','deco'],['bridge_wood','Мостик','deco'],['sign','Табличка','deco'],['statue_obelisk','Обелиск','deco'],['cactus_short','Кактус','deco']];
+const YSC={tree_default:3.5,tree_oak:3.5,tree_fat:3.5,tree_pineRoundA:3.5,tree_palm:3.5,tent_detailedOpen:2.5,tent_smallOpen:2.5,plant_bushLarge:2.5,statue_obelisk:2.5,coop:1,pond:1,stall:1,chicken:1,flower_redA:3.5,flower_yellowA:3.5,flower_purpleA:3.5,mushroom_red:3,campfire_stones:2.5};
 function kitObj(name,scale=YSC[name]||2){const src=PACK[name];if(!src)return null;const o=src.clone(true);o.scale.setScalar(scale);o.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(o),w=new THREE.Group();o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);w.add(o);w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 let lastFurn=null;
@@ -809,13 +859,15 @@ function drawEnd(){const r=drawing&&drawing.r;drawCancel();if(!r||!r.ok)return;s
   else addWallLine(r.ax,r.az,r.bx,r.bz,curItem.style);}
 // ---- the catalogue at the bottom (like the build-mode catalogue in life-sim games)
 const CATS=[
-  {id:'room',n:'Комната',ico:'⌂',items:Object.keys(WALL_STYLES).map(s=>({tool:'room',style:s,n:'Комната: '+WALL_STYLES[s].n.toLowerCase()}))},
-  {id:'wall',n:'Стены',ico:'▮',items:Object.keys(WALL_STYLES).map(s=>({tool:'wall',style:s,n:WALL_STYLES[s].n}))},
-  {id:'found',n:'Фундамент',ico:'▭',items:Object.keys(FLOOR_STYLES).map(s=>({tool:'found',style:s,n:FLOOR_STYLES[s].n}))},
+  {id:'room',n:'Комната',ico:'⌂',items:BASIC_WALLS.map(s=>({tool:'room',style:s,n:'Комната: '+WALL_STYLES[s].n.toLowerCase()}))},
+  {id:'wall',n:'Стены',ico:'▮',items:BASIC_WALLS.map(s=>({tool:'wall',style:s,n:WALL_STYLES[s].n}))},
+  {id:'found',n:'Фундамент',ico:'▭',items:['wood','tile'].map(s=>({tool:'found',style:s,n:FLOOR_STYLES[s].n}))},
   {id:'door',n:'Двери',ico:'🚪',items:[{tool:'door',piece:'k_wallDoorway',leaf:'k_doorway',n:'Деревянная'},{tool:'door',piece:'k_wallDoorway',leaf:'k_doorwayFront',n:'Со стеклом'},{tool:'door',piece:'k_wallDoorway',leaf:null,n:'Арка'}]},
   {id:'win',n:'Окна',ico:'🪟',items:[{tool:'win',piece:'k_wallWindow',n:'Окно'},{tool:'win',piece:'k_wallWindowSlide',n:'Двойное'}]},
-  {id:'furn',n:'Мебель',items:FURN.map(([name,n])=>({tool:'furn',name,n}))},
-  {id:'yard',n:'Двор',items:YARD.map(([name,n])=>({tool:'furn',name,n}))},
+  {id:'paint',n:'Обои',items:Object.keys(WALL_STYLES).map(st=>({tool:'paint',style:st,n:WALL_STYLES[st].n}))},
+  {id:'floor',n:'Полы',items:Object.keys(FLOOR_STYLES).map(st=>({tool:'floor',style:st,n:FLOOR_STYLES[st].n}))},
+  {id:'furn',n:'Мебель',subs:FSUB,items:FURN.map(([name,n,sub])=>({tool:'furn',name,n,sub}))},
+  {id:'yard',n:'Двор',subs:YSUB,items:YARD.map(([name,n,sub])=>({tool:'furn',name,n,sub}))},
   {id:'del',n:'Снести',items:[]}];
 CATS[2].items.push({tool:'stairs',n:'Ступеньки'});
 const ICONS={room:'<path d="M4 11l8-6 8 6v9H4z" fill="#ffe7c2"/><path d="M4 11l8-6 8 6M6 10v10h12V10M10 20v-5h4v5"/>',
@@ -824,23 +876,27 @@ const ICONS={room:'<path d="M4 11l8-6 8 6v9H4z" fill="#ffe7c2"/><path d="M4 11l8
   door:'<path d="M7 3h10v18H7z" fill="#e3b27a"/><path d="M7 21V3h10v18M4 21h16M14 12h1"/>',
   win:'<path d="M5 4h14v16H5z" fill="#cfe9ff"/><path d="M5 4h14v16H5zM12 4v16M5 12h14"/>',
   furn:'<path d="M4 12h16v5H4z" fill="#b9d6a8"/><path d="M4 17v-5a2 2 0 012-2h12a2 2 0 012 2v5M3 17h18M6 17v3M18 17v3M6 10V7h12v3"/>',
+  paint:'<path d="M4 4h12v5H4z" fill="#f7c6d0"/><path d="M4 4h12v5H4zM16 6h3v5h-8v3M10 14h2v7h-2z"/>',
+  floor:'<path d="M3 14l9-5 9 5-9 5z" fill="#d9b48a"/><path d="M3 14l9-5 9 5-9 5zM7.5 11.5l9 5M12 9l4.5 2.5M7.5 16.5l9-5"/>',
   yard:'<path d="M12 3l5 8h-3l4 6H6l4-6H7z" fill="#a8d68f"/><path d="M12 3l5 8h-3l4 6H6l4-6H7zM12 17v4M3 21h18"/>',
   del:'<path d="M6 7h12l-1 13H7z" fill="#ffd2cc"/><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'};
-const TIPS={yard:'Нажми на землю — поставишь. Нажми ещё раз — повернёшь. На костре можно готовить, в палатке — спать.',furn:'Нажми на пол — поставишь мебель. Нажми на мебель ещё раз — повернёшь её. Ноутбук, радио и цветок можно ставить на столы.',stairs:'Нажми на край высокого фундамента — появятся ступеньки.',room:'Проведи пальцем — получится комната со стенами и полом. Тяни новую комнату вплотную к старой — она станет больше.',wall:'Проведи пальцем вдоль клеток — встанет стена.',
+const TIPS={paint:'Нажми на стену изнутри комнаты — обои наклеятся на всю комнату. Снаружи — только на эту стену.',floor:'Нажми на пол комнаты — поменяешь покрытие.',yard:'Нажми на землю — поставишь. Нажми ещё раз — повернёшь. На костре можно готовить, в палатке — спать.',furn:'Нажми на пол — поставишь мебель. Нажми на мебель ещё раз — повернёшь её. Ноутбук, радио и цветок можно ставить на столы.',stairs:'Нажми на край высокого фундамента — появятся ступеньки.',room:'Проведи пальцем — получится комната со стенами и полом. Тяни новую комнату вплотную к старой — она станет больше.',wall:'Проведи пальцем вдоль клеток — встанет стена.',
   found:'Проведи пальцем — получится фундамент.',door:'Нажми на стену — там появится дверь.',win:'Нажми на стену — там появится окно.',del:'Нажми на стену, дверь, окно или фундамент, чтобы убрать.'};
 let curItem=null;
 const bpanel=document.getElementById('bpanel'),bcats=document.getElementById('bcats'),bitems=document.getElementById('bitems'),btip=document.getElementById('btip'),bBtn=document.getElementById('build');
 let tipT=0;function tipShow(t){btip.textContent=t||'';btip.classList.remove('gone');clearTimeout(tipT);tipT=setTimeout(()=>btip.classList.add('gone'),4500)}
-function showCat(cid){bpanel.classList.remove('mini');const c=CATS.find(q=>q.id===cid);bcats.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));
+function showCat(cid,sub){bpanel.classList.remove('mini');const c=CATS.find(q=>q.id===cid);const bsub=document.getElementById('bsub');bsub.innerHTML='';
+  if(c.subs){sub=sub||c.lastSub||c.subs[0][0];c.lastSub=sub;for(const [sid,sn] of c.subs){const b=document.createElement('button');b.type='button';b.textContent=sn;b.setAttribute('aria-pressed',sid===sub);b.onclick=()=>showCat(cid,sid);bsub.append(b)}}
+  const list=c.subs?c.items.filter(i=>i.sub===sub):c.items;bcats.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));
   bitems.innerHTML='';tipShow(TIPS[cid]);
   if(!c.items.length){tool='del';curItem=null;return}
-  ensureThumbs(c.items);c.items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<img alt="" src="${it.thumb||''}"><span>${it.n}</span>`;
+  ensureThumbs(list);list.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<img alt="" src="${it.thumb||''}"><span>${it.n}</span>`;
     b.onclick=()=>pickItem(it,b);bitems.append(b);if(i===0)pickItem(it,b)})}
 function pickItem(it,b){curItem=it;tool=it.tool;if(TIPS[it.tool]&&it.tool!==tool)tipShow(TIPS[it.tool]);bitems.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',q===b))}
 for(const c of CATS){const b=document.createElement('button');b.type='button';b.dataset.c=c.id;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d3550" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[c.id]}</svg><span>${c.n}</span>`;b.onclick=()=>showCat(c.id);bcats.append(b)}
 // ---- undo: remember the whole building state before every change
 const history=[];
-function getState(){return{edges:[...edges].map(([k,e])=>[k,e.style]),ops:[...openings].map(([id,o])=>[id,{...o}]),rooms:[...roomCells],
+function getState(){return{edges:[...edges].map(([k,e])=>e.wp?[k,e.style,e.wp]:[k,e.style]),ops:[...openings].map(([id,o])=>[id,{...o}]),rooms:[...roomCells],
   founds:foundations.map(f=>[f.x0,f.z0,f.x1,f.z1,f.style,f.fh]),stairs:stairs.map(s=>[foundations.indexOf(s.f),s.cx,s.cz,s.dx,s.dz]),furn:furniture.map(f=>[f.name,f.x,f.y,f.z,f.rot])}}
 function snapshot(){history.push(getState());if(history.length>60)history.shift();updUndo();worldDirty=true}
 function undo(){const h=history.pop();if(!h)return;applyState(h);updUndo();worldDirty=true}
@@ -849,7 +905,7 @@ function applyState(h){
   for(const st of [...stairs])removeStairs(st);for(const fu of [...furniture])removeFurniture(fu);
   foundations.length=0;quiet=true;for(const a of h.founds)makeFoundation(...a);quiet=false;
   for(const [fi,...a] of h.stairs)if(foundations[fi])makeStairs(foundations[fi],...a);for(const a of h.furn)addFurniture(...a);
-  edges.clear();for(const [k,st] of h.edges)edges.set(k,{style:st});openings.clear();for(const [id,o] of h.ops){openings.set(id,o);for(const k of o.keys)if(edges.get(k))edges.get(k).op=id}
+  edges.clear();for(const [k,st,wp] of h.edges)edges.set(k,wp?{style:st,wp:{...wp}}:{style:st});openings.clear();for(const [id,o] of h.ops){openings.set(id,o);for(const k of o.keys)if(edges.get(k))edges.get(k).op=id}
   roomCells.clear();h.rooms.forEach(c=>roomCells.add(c));rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}
 function updUndo(){document.getElementById('bundo').disabled=!history.length}
 document.getElementById('bundo').onclick=undo;
@@ -875,6 +931,8 @@ function thumbShot(obj,camPos,look){
   if(!camPos){const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3()),R=b.getSize(new THREE.Vector3()).length()*.62||1;camPos=[c.x+R*1.25,c.y+R*1.05,c.z+R*1.6];look=[c.x,c.y,c.z]}
   const c=new THREE.PerspectiveCamera(30,1,.01,100);c.position.set(...camPos);c.lookAt(...look);r.render(s,c);return r.domElement.toDataURL('image/png')}
 function ensureThumbs(items){for(const it of items){if(it.thumb)continue;
+  if(it.tool==='paint'||it.tool==='floor'){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),S=(it.tool==='paint'?WALL_STYLES:FLOOR_STYLES)[it.style];
+    if(S.map){g.drawImage(TEX[S.map].image,0,0,96,96)}else{g.fillStyle='#'+S.c.toString(16).padStart(6,'0');g.fillRect(0,0,96,96)}it.thumb=c.toDataURL();continue}
   if(it.tool==='furn'){const o=kitObj(it.name);if(o)it.thumb=thumbShot(o)}
   else if(it.tool==='stairs'){const g=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,.2*(i+1),1-i/3),matStep);m.position.set(0,.1*(i+1),i/6);g.add(m)}const f=new THREE.Mesh(new THREE.BoxGeometry(1.4,.6,.8),matStone);f.position.set(0,.3,-.85);g.add(f);it.thumb=thumbShot(g)}}}
 async function makeThumbs(){
@@ -897,10 +955,12 @@ async function makeThumbs(){
 const FOODS=[{id:'carrot',n:'Морковь',plant:'crop_carrot',model:'carrot',v:12},{id:'tomato',n:'Помидор',plant:'',model:'tomato',v:10},{id:'cabbage',n:'Капуста',plant:'',model:'cabbage',v:14,low:true},
   {id:'pumpkin',n:'Тыква',plant:'crop_pumpkin',model:'pumpkin',v:20},{id:'melon',n:'Арбуз',plant:'crop_melon',model:'watermelon',v:18},{id:'corn',n:'Кукуруза',plant:'',model:'corn',v:14,tall:true},
   {id:'strawberry',n:'Клубника',plant:'',model:'strawberry',v:8},{id:'eggplant',n:'Баклажан',plant:'',model:'eggplant',v:12},{id:'pepper',n:'Перец',plant:'',model:'pepper',v:10},{id:'onion',n:'Лук',plant:'crop_turnip',model:'onion',v:6},
-  {id:'salad',n:'Салат',model:'salad',v:45},{id:'pie',n:'Пирог',model:'pie',v:60},{id:'cake',n:'Торт',model:'cake',v:70},{id:'stew',n:'Рагу',model:'pot',v:55}];
-const RECIPES=[{id:'salad',n:'Салат',need:['tomato','cabbage','pepper']},{id:'stew',n:'Рагу',need:['carrot','onion','eggplant']},{id:'pie',n:'Пирог',need:['pumpkin','strawberry']},{id:'cake',n:'Торт',need:['strawberry','strawberry','melon']}];
+  {id:'salad',n:'Салат',model:'salad',v:45},{id:'pie',n:'Пирог',model:'pie',v:60},{id:'cake',n:'Торт',model:'cake',v:70},{id:'stew',n:'Рагу',model:'pot',v:55},
+  {id:'egg',n:'Яйцо',model:'egg',v:5,sell:2},{id:'fish',n:'Рыба',model:'fish',v:8,sell:6},{id:'pancakes',n:'Блины',model:'pancakes',v:50},{id:'fishsoup',n:'Уха',model:'bowl',v:55},
+  ...[['apple','Яблоко',8],['banana','Банан',8],['cookie','Печенье',10],['bread','Хлеб',15],['croissant','Круассан',18],['donut','Пончик',18],['muffin','Кекс',18],['cupcake','Капкейк',20],['ice-cream','Мороженое',20],['waffle','Вафли',22],['fries','Картошка фри',25],['sandwich','Бутерброд',28],['hot-dog','Хот-дог',30],['burger','Бургер',40],['pizza','Пицца',50]].map(([id,n,v])=>({id,n,model:id,v,sell:1}))];
+const RECIPES=[{id:'salad',n:'Салат',need:['tomato','cabbage','pepper']},{id:'stew',n:'Рагу',need:['carrot','onion','eggplant']},{id:'pie',n:'Пирог',need:['pumpkin','strawberry']},{id:'cake',n:'Торт',need:['strawberry','strawberry','melon']},{id:'pancakes',n:'Блины',need:['egg','egg','strawberry']},{id:'fishsoup',n:'Уха',need:['fish','onion','carrot']}];
 const foodById=id=>FOODS.find(f=>f.id===id);
-const bag={};let hunger=80;const GROW=75;   // seconds from seed to harvest
+const bag={};let hunger=80,coins=20;const coinEl=()=>document.getElementById('coins');const GROW=75;   // seconds from seed to harvest
 function canCook(r){const need={};r.need.forEach(n=>need[n]=(need[n]||0)+1);return Object.entries(need).every(([k,v])=>(bag[k]||0)>=v)}
 const leafMat=new THREE.MeshStandardMaterial({color:0x3f8a2f,roughness:.8,side:THREE.DoubleSide});
 function plantModel(f){
@@ -929,7 +989,7 @@ function updateGarden(dt){for(const pl of plots.values())if(pl.crop&&pl.grow<1){
 const inv=document.getElementById('inv'),invItems=document.getElementById('invItems'),hungerBar=document.getElementById('hbar');
 function renderInv(){invItems.innerHTML='';for(const f of FOODS){const n=bag[f.id]||0;if(!n)continue;const b=document.createElement('button');b.type='button';b.title='Съесть: '+f.n;
   b.innerHTML=`<img alt="" src="${f.thumb||''}"><b>${n}</b><span>${f.n}</span>`;b.onclick=()=>eat(f.id);invItems.append(b)}
-  invItems.dataset.empty=invItems.children.length?'':'Сумка пуста — посади огород!'}
+  coinEl().textContent='🪙 '+coins;invItems.dataset.empty=invItems.children.length?'':'Сумка пуста — посади огород!'}
 let toastT=0;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2200)}
 
 // ================= animals wander, graze and run off =================
@@ -1009,15 +1069,64 @@ function dayNight(dt){dayT=(dayT+dt/DAY)%1;const a=dayT*Math.PI*2-Math.PI/2,el=M
   lampLights.forEach((l,i)=>{const f=lamps[i];if(!f){l.intensity=0;return}const fire=/campfire/.test(f.name);l.position.set(f.x,f.y+(fire?.6:1.6),f.z);l.intensity=(fire?8+Math.sin(performance.now()/90)*1.2:6)*Math.max(fire?.25:0,night)});
   const h=Math.floor(dayT*24),m=Math.floor(dayT*1440)%60;clockEl.textContent=(d>.5?'☀️ ':'🌙 ')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
   if(d<.2&&!nightSaid){nightSaid=true;toast('Наступила ночь 🌙 Можно поспать в кровати или палатке')}if(d>.8)nightSaid=false}
-function startSleep(fu){walkTo(fu.x+1.3,fu.z);const go=()=>{if(target){setTimeout(go,300);return}
-  const sh=document.getElementById('sleep');sh.style.opacity=1;setTimeout(()=>{dayT=.28;hunger=Math.max(10,hunger-15);toast('Доброе утро! ☀️');sh.style.opacity=0},1600)};setTimeout(go,400)}
+function startSleep(fu){walkTo(fu.x+1.3,fu.z);onArrive=()=>{
+  const sh=document.getElementById('sleep');sh.style.opacity=1;setTimeout(()=>{dayT=.28;hunger=Math.max(10,hunger-15);toast('Доброе утро! ☀️');sh.style.opacity=0},1600)}}
+
+// ================= procedural farm things: pond, chicken coop, market stall =================
+{const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}),B=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);return q};
+  const pond=new THREE.Group(),water=new THREE.Mesh(new THREE.CircleGeometry(1.6,40),M(0x3f86b8,{roughness:.08,metalness:.25,transparent:true,opacity:.9}));water.rotation.x=-Math.PI/2;water.position.y=.06;water.name='water';pond.add(water);
+  const sm=M(0x9a958b);for(let i=0;i<18;i++){const a=i/18*6.283,s=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+.08*((i*7)%3)/2,0),sm);s.position.set(Math.cos(a)*1.72,.05,Math.sin(a)*1.72);s.scale.y=.6;s.rotation.y=i;pond.add(s)}
+  const lily=new THREE.Mesh(new THREE.CircleGeometry(.18,10),M(0x4f9a3c));lily.rotation.x=-Math.PI/2;lily.position.set(.6,.07,-.4);pond.add(lily);const l2=lily.clone();l2.position.set(-.7,.07,.3);pond.add(l2);
+  PACK.pond=pond;
+  const coop=new THREE.Group(),red=M(0xb4553d),wh=M(0xf3ead8),wd=M(0x8a5a33),roof=M(0x5b4a3e);
+  coop.add(B(1.4,.9,1.1,red,0,.75,0),B(.08,.3,.08,wd,-.6,.15,-.45),B(.08,.3,.08,wd,.6,.15,-.45),B(.08,.3,.08,wd,-.6,.15,.45),B(.08,.3,.08,wd,.6,.15,.45),B(.3,.36,.03,M(0x2a1d14),0,.55,.56),B(1.46,.06,1.16,wh,0,1.2,0));
+  for(const s of [-1,1]){const r=B(1.6,.06,.75,roof,0,1.45,s*.3);r.rotation.x=s*.6;coop.add(r)}const ramp=B(.3,.04,.7,wd,0,.2,.85);ramp.rotation.x=.55;coop.add(ramp);
+  PACK.coop=coop;
+  const stall=new THREE.Group(),aw=canvasTex(g=>{for(let x=0;x<8;x++){g.fillStyle=x%2?'#ffffff':'#e0533d';g.fillRect(x*32,0,32,256)}});
+  stall.add(B(1.9,.08,.8,wd,0,.85,0),B(1.9,.8,.06,wd,0,.45,-.37),B(1.9,.8,.06,M(0xa8743f),0,.45,.37));for(const x of [-.9,.9])for(const z of [-.37,.37])stall.add(B(.07,2,.07,wd,x,1,z));
+  const awn=B(2.1,.04,1.1,new THREE.MeshStandardMaterial({map:aw,roughness:.8}),0,2,.15);awn.rotation.x=.25;stall.add(awn);
+  for(let i=0;i<3;i++)stall.add(B(.45,.25,.4,wd,-.6+i*.6,1.02,0));
+  const sign=B(.8,.3,.04,wh,0,2.25,-.4);stall.add(sign);PACK.stall=stall;
+  // chicken
+  const chick=new THREE.Group(),cw=M(0xf7f3ea),cr=M(0xd93b2b),co=M(0xf0a020);const body=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),cw);body.scale.set(1,.9,1.25);body.position.y=.24;
+  const head=new THREE.Group();head.position.set(0,.4,.14);head.add(new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),cw));const comb=B(.03,.06,.08,cr,0,.08,0);const beak=new THREE.Mesh(new THREE.ConeGeometry(.025,.07,6),co);beak.rotation.x=Math.PI/2;beak.position.set(0,0,.09);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.013,6,6),M(0x111111));const e1=eye.clone();e1.position.set(.06,.02,.04);const e2=eye.clone();e2.position.set(-.06,.02,.04);head.add(comb,beak,e1,e2);head.name='head';
+  const tail=B(.14,.14,.06,cw,0,.33,-.2);tail.rotation.x=-.5;chick.add(body,head,tail);for(const s of [-1,1])chick.add(B(.02,.12,.02,co,s*.06,.06,0));
+  chick.traverse(q=>{if(q.isMesh)q.castShadow=true});PACK.chicken=chick;}
+const chickens=[],eggs=[];
+function updateFarm(dt){
+  const coops=furniture.filter(f=>f.name==='coop');
+  for(const c of coops){let n=chickens.filter(h=>h.coop===c).length;while(n<3){const g=PACK.chicken.clone(true);g.position.set(c.x+(rnd()-.5)*2,groundY(c.x,c.z),c.z+1.5+rnd());scene.add(g);chickens.push({g,coop:c,tx:g.position.x,tz:g.position.z,t:rnd()*3,lay:30+rnd()*40,peck:0});n++}}
+  for(let i=chickens.length-1;i>=0;i--){const h=chickens[i],g=h.g;if(!coops.includes(h.coop)){scene.remove(g);chickens.splice(i,1);continue}
+    h.t-=dt;if(h.t<=0){h.t=2+rnd()*4;const a=rnd()*6.283,r=1.2+rnd()*3;h.tx=h.coop.x+Math.cos(a)*r;h.tz=h.coop.z+Math.sin(a)*r;h.peck=rnd()<.4?1.5:0}
+    const dx=h.tx-g.position.x,dz=h.tz-g.position.z,d=Math.hypot(dx,dz),head=g.getObjectByName('head');
+    if(d>.1&&h.peck<=0){const sp=Math.min(d,dt*.9);g.position.x+=dx/d*sp;g.position.z+=dz/d*sp;g.rotation.y=Math.atan2(dx,dz);g.position.y=groundY(g.position.x,g.position.z)+Math.abs(Math.sin(performance.now()/90))*.03;head.rotation.x=0}
+    else{h.peck-=dt;head.rotation.x=h.peck>0?.6+Math.sin(performance.now()/70)*.5:0}
+    h.lay-=dt;if(h.lay<=0){h.lay=45+rnd()*45;if(eggs.filter(e=>e.coop===h.coop).length<6){const e=kitObj('egg',1);if(e){const s=e.userData.size,k=.09/Math.max(...s);e.scale.setScalar(k);e.position.set(g.position.x,groundY(g.position.x,g.position.z)+.01,g.position.z);e.traverse(q=>{if(q.isMesh)q.castShadow=true});scene.add(e);eggs.push({g:e,coop:h.coop})}}}}
+  for(let i=eggs.length-1;i>=0;i--)if(!coops.includes(eggs[i].coop)){scene.remove(eggs[i].g);eggs.splice(i,1)}
+}
+function pickEgg(e){walkTo(e.g.position.x+.5,e.g.position.z);onArrive=()=>{hero.rotation.y=Math.atan2(e.g.position.x-hero.position.x,e.g.position.z-hero.position.z);busyAnim(1,()=>{const i=eggs.indexOf(e);if(i<0)return;scene.remove(e.g);eggs.splice(i,1);bag.egg=(bag.egg||0)+1;toast('+1 яйцо 🥚');renderInv()})}}
+function startFish(fu){const p=hero.position;let dx=p.x-fu.x,dz=p.z-fu.z;const L=Math.hypot(dx,dz)||1;walkTo(fu.x+dx/L*2.3,fu.z+dz/L*2.3);
+  onArrive=()=>{hero.rotation.y=Math.atan2(fu.x-hero.position.x,fu.z-hero.position.z);toast('Рыбачу… 🎣');busyAnim(4,()=>{if(rnd()<.65){bag.fish=(bag.fish||0)+1;toast('Поймал рыбку! 🐟');renderInv()}else toast('Не клюёт… попробуй ещё')})}}
+
+const SHOP=[['apple',2],['banana',2],['cookie',3],['bread',4],['croissant',5],['donut',5],['muffin',5],['cupcake',6],['ice-cream',6],['waffle',6],['fries',6],['sandwich',7],['hot-dog',8],['burger',10],['pizza',12]];
+const PRICE=f=>f.sell||(f.plant!==undefined?3:15);
+function shopMenu(fu,x,y){const raw=FOODS.filter(f=>bag[f.id]>0),sum=raw.reduce((s,f)=>s+PRICE(f)*bag[f.id],0);
+  openPie(x,y,[{label:`💰 Продать всё из сумки (+${sum} 🪙)`,off:!sum,fn:()=>{walkTo(fu.x,fu.z+1.3);onArrive=()=>busyAnim(1,()=>{let s=0;for(const f of FOODS){s+=PRICE(f)*(bag[f.id]||0);bag[f.id]=0}coins+=s;toast(`Продано! +${s} 🪙`);renderInv()})}},
+    {label:'🛒 Купить еду…',fn:()=>setTimeout(()=>{pieAt={x:fu.x,z:fu.z};openPie(x,y,SHOP.map(([id,p])=>{const f=foodById(id);return{label:`<img class="pi" alt="" src="${f.thumb||''}">${f.n} — ${p} 🪙`,off:coins<p,fn:()=>{if(coins<p)return;coins-=p;bag[id]=(bag[id]||0)+1;toast(`Куплено: ${f.n.toLowerCase()}`);renderInv()}}}))},30)}])}
+// ================= clouds =================
+const cloudTex=canvasTex(g=>{g.clearRect(0,0,256,256);for(let i=0;i<14;i++){const x=50+((i*67)%156),y=90+((i*41)%70),r=34+(i%4)*10,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}});
+cloudTex.wrapS=cloudTex.wrapT=THREE.ClampToEdgeWrapping;
+const cloudMat=new THREE.SpriteMaterial({map:cloudTex,fog:false,transparent:true,depthWrite:false,opacity:.9}),clouds=new THREE.Group();scene.add(clouds);
+for(let i=0;i<26;i++){const s=new THREE.Sprite(cloudMat);const a=rnd()*6.283,r=60+rnd()*150;s.position.set(Math.cos(a)*r,70+rnd()*40,Math.sin(a)*r);const k=40+rnd()*50;s.scale.set(k,k*.55,1);s.renderOrder=-1;clouds.add(s)}
+function updateClouds(dt,d){clouds.position.set(camera.position.x,0,camera.position.z);for(const s of clouds.children){s.position.x+=dt*1.2;if(s.position.x>220)s.position.x-=440}cloudMat.color.setScalar(.25+.75*d)}
 
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
   moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);updateBusy(dt);updateGarden(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
-  dayNight(dt);
+  dayNight(dt);updateFarm(dt);updateClouds(dt,1-Math.min(1,Math.max(0,(1-sun.intensity/2.4))));
   if(cam.follow)cam.goal={x:hero.position.x,z:hero.position.z};net(dt);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
