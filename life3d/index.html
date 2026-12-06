@@ -276,7 +276,7 @@ const grass=(()=>{
 })();
 // real scanned grass clumps (Poly Haven grass_medium_02), 5 shapes, about 20-40 cm tall
 function addClumps(src){
-  const R=mobile?16:24,N=mobile?7000:26000,o=new THREE.Object3D(),c=new THREE.Color(),parts=[];
+  const R=mobile?18:24,N=mobile?11000:26000,o=new THREE.Object3D(),c=new THREE.Color(),parts=[];
   src.scene.updateMatrixWorld(true);src.scene.traverse(m=>{if(m.isMesh)parts.push(m)});
   parts.forEach((m,j)=>{const g=m.geometry.clone().applyMatrix4(m.matrixWorld);g.computeBoundingBox();const bb=g.boundingBox;g.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);
     const base=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,color:0xffffff});
@@ -349,7 +349,7 @@ let hero=new THREE.Group(),mixer,acts={},cur,body;scene.add(hero);hero.position.
 function setOutfit(g){
   action=null;if(body)hero.remove(body);body=g.scene;
   const b=new THREE.Box3().setFromObject(body),k=1.75/(b.max.y-b.min.y);body.scale.setScalar(k);body.traverse(m=>{if(m.isMesh)m.castShadow=true});hero.add(body);
-  mixer=new THREE.AnimationMixer(body);acts={};const AN={idle:'Idle',walk:'Walk',run:'Run'};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];
+  mixer=new THREE.AnimationMixer(body);acts={};const AN={idle:'Idle',walk:'Walk',run:'Run'};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);for(const k in AN)acts[k]=acts[AN[k]];if(acts.walk)acts.walk.timeScale=1.35;if(acts.run)acts.run.timeScale=1.08;
   cur=acts.idle;cur.play();
   if(!target&&acts.Wave){const w=acts.Wave;w.setLoop(THREE.LoopOnce,1);w.clampWhenFinished=false;cur.crossFadeTo(w.reset().play(),.2,false);cur=w}  // wave hello in the new clothes
 }
@@ -405,7 +405,7 @@ function moveHero(dt){
   if(wp===target&&d<.15){target=null;playAnim('idle');if(onArrive){const f=onArrive;onArrive=null;f()}return}
   // stuck: no progress for a while -> stop instead of walking on the spot
   target.t=(target.t||0)+dt;if(target.t>1.2){if(left>target.best-.1){target=null;onArrive=null;playAnim('idle');return}target.best=left;target.t=0}
-  const run=left>10,sp=(run?4.6:1.8)*dt;playAnim(run?'run':'walk');
+  const run=left>6,sp=(run?5:2.5)*dt;playAnim(run?'run':'walk');
   let vx=dx/d,vz=dz/d;const near=nearObstacles(p.x,p.z);
   for(const o of near){if(o.wall)continue;const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),rr=o.r+.5;
     if(od<rr+1.2&&od<d&&ox*vx+oz*vz>0){const side=ox*vz-oz*vx>0?1:-1,push=(rr+1.2-od)/1.2;vx+=vz*side*push*1.5;vz+=-vx*side*push*1.5}}
@@ -471,8 +471,9 @@ function tap(x,y){
   if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/^bed|tent_/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
     openPie(x,y,[{label:'😴 Лечь спать до утра',fn:()=>startSleep(fu)},{label:'🚶 Идти сюда',fn:()=>walkTo(fu.x+1.3,fu.z)}]);return}
   const h=groundAt(x,y);if(!h)return;
-  pieAt={x:h.x,z:h.z,cell:cellOf(h.x,h.z)};const pl=plots.get(pieAt.cell.cx+','+pieAt.cell.cz),c=pieAt.cell;
+  pieAt={x:h.x,z:h.z,cell:cellOf(h.x,h.z)};let pl=null,bestR=1.08;for(const q of plots.values()){const rr=shapeR(q.shape,q.dir,h.x-q.c.cx,h.z-q.c.cz);if(rr<bestR){bestR=rr;pl=q}}if(pl)pieAt.cell=pl.c;const c=pieAt.cell;
   const go={label:'🚶 Идти сюда',fn:p=>walkTo(p.x,p.z)};
+  if(pl&&pl.prog<1){openPie(x,y,[go,{label:'⛏ Докопать грядку',fn:()=>startDig(pl.c,pl.shape,pl.dir)}]);return}
   if(pl&&pl.prog>=1&&!onFoundation(h.x,h.z)){showPreview(c,pl.shape,pl.dir);
     if(!pl.crop)openPie(x,y,[go,...FOODS.filter(f=>f.plant!==undefined).map(f=>({label:`<img class="pi" alt="" src="${f.thumb||''}">Посадить: ${f.n.toLowerCase()}`,fn:()=>startPlant(pl,f)}))]);
     else if(pl.grow<1)openPie(x,y,[go,{label:`🌱 ${pl.crop.n} растёт… ${Math.round(pl.grow*100)}%`,off:true,fn:()=>{}}]);
@@ -808,7 +809,11 @@ const YARD=[['coop','Курятник (яйца)','farm'],['pond','Пруд (р�
   ['campfire_stones','Костёр (готовить)','rest'],['campfire_logs','Дрова','rest'],['tent_detailedOpen','Палатка (спать)','rest'],['tent_smallOpen','Маленькая палатка (спать)','rest'],['log','Бревно','rest'],['log_stack','Поленница','rest'],['stump_round','Пенёк','rest'],
   ['rock_largeA','Камень','deco'],['path_stone','Каменная дорожка','deco'],['bridge_wood','Мостик','deco'],['sign','Табличка','deco'],['statue_obelisk','Обелиск','deco'],['cactus_short','Кактус','deco']];
 const YSC={tree_default:3.5,tree_oak:3.5,tree_fat:3.5,tree_pineRoundA:3.5,tree_palm:3.5,tent_detailedOpen:2.5,tent_smallOpen:2.5,plant_bushLarge:2.5,statue_obelisk:2.5,coop:1,pond:1,stall:1,chicken:1,flower_redA:3.5,flower_yellowA:3.5,flower_purpleA:3.5,mushroom_red:3,campfire_stones:2.5};
-function kitObj(name,scale=YSC[name]||2){const src=PACK[name];if(!src)return null;const o=src.clone(true);o.scale.setScalar(scale);o.updateMatrixWorld(true);
+const REAL={carpet:[0x8f8478,.95,0],carpetDarker:[0x6a5f55,.95,0],carpetBlue:[0x4d6380,.95,0],carpetWhite:[0xe8e4dc,.95,0],wood:[0xa9784e,.62,0],woodDark:[0x5e3f2a,.55,0],woodBirch:[0xd9c4a0,.6,0],
+  metal:[0xb4babd,.35,.65],metalLight:[0xe9eceb,.3,.3],metalMedium:[0x6f777a,.35,.7],metalDark:[0x3b4043,.4,.6],_defaultMat:[0xeeeae3,.7,0],plant:[0x4b8b3b,.8,0],grass:[0x5a9a3f,.8,0],leafsDark:[0x3c7434,.8,0],dirt:[0x7a5538,.95,0]};
+const realMats={};function realMat(m){const r=REAL[m.name];if(!r)return m;if(!realMats[m.name]){const q=m.clone();q.color.setHex(r[0]);q.roughness=r[1];q.metalness=r[2];realMats[m.name]=q}return realMats[m.name]}
+const NOREAL=new Set(['coop','pond','stall','chicken']);
+function kitObj(name,scale=YSC[name]||2){const src=PACK[name];if(!src)return null;const o=src.clone(true);if(!NOREAL.has(name))o.traverse(q=>{if(q.isMesh&&!Array.isArray(q.material))q.material=realMat(q.material)});o.scale.setScalar(scale);o.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(o),w=new THREE.Group();o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);w.add(o);w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 let lastFurn=null;
 function addFurniture(name,x,y,z,rot){const g=kitObj(name);if(!g)return null;g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);
@@ -1121,10 +1126,13 @@ const cloudMat=new THREE.SpriteMaterial({map:cloudTex,fog:false,transparent:true
 for(let i=0;i<26;i++){const s=new THREE.Sprite(cloudMat);const a=rnd()*6.283,r=60+rnd()*150;s.position.set(Math.cos(a)*r,70+rnd()*40,Math.sin(a)*r);const k=40+rnd()*50;s.scale.set(k,k*.55,1);s.renderOrder=-1;clouds.add(s)}
 function updateClouds(dt,d){clouds.position.set(camera.position.x,0,camera.position.z);for(const s of clouds.children){s.position.x+=dt*1.2;if(s.position.x>220)s.position.x-=440}cloudMat.color.setScalar(.25+.75*d)}
 
+// ---- the bag, coins and hunger are kept on this device between visits
+try{const sv=JSON.parse(localStorage.getItem('gorodok_bag')||'null');if(sv){Object.assign(bag,sv.bag||{});coins=+sv.coins||coins;hunger=+sv.hunger||hunger;renderInv()}}catch(e){}
+setInterval(()=>{try{localStorage.setItem('gorodok_bag',JSON.stringify({bag,coins,hunger}))}catch(e){}},4000);
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
-  const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
+  const dt=Math.min(clock.getDelta(),.1);uWind.uTime.value+=dt;
   moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);updateBusy(dt);updateGarden(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
   dayNight(dt);updateFarm(dt);updateClouds(dt,1-Math.min(1,Math.max(0,(1-sun.intensity/2.4))));
   if(cam.follow)cam.goal={x:hero.position.x,z:hero.position.z};net(dt);
