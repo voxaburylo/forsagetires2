@@ -29,6 +29,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #pie.open{display:flex}
 #pie button{border:0;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;color:#1d2a1a;white-space:nowrap}
 #pie button:disabled{opacity:.5}
+#build{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 136px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
+#build svg{width:28px;height:28px}#build[aria-pressed=true]{background:#ffe9c7}#build:focus-visible,#bbar button:focus-visible{outline:3px solid #2e7d32}
+#bbar{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(100% - 24px)}
+#bbar.open{display:flex}
+#bbar button{border:0;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);padding:9px 13px;font:inherit;font-size:15px;cursor:pointer;color:#1d2a1a}
+#bbar button[aria-pressed=true]{background:#ffd89a}
+#btip{flex-basis:100%;text-align:center;font-size:13px;background:rgba(255,255,255,.85);border-radius:10px;padding:4px 8px}
 #wear{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #wear:focus-visible{outline:3px solid #2e7d32}
 </style>
@@ -37,6 +44,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <body>
 <div id="load">Загружаю мир… (около 18 МБ)</div>
 <div id="hint">Нажми на землю и выбери: идти или копать грядку. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
+<button id="build" type="button" aria-label="Строить" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#b5651d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/></svg></button>
+<div id="bbar" role="toolbar" aria-label="Строительство"><button type="button" data-t="found">🧱 Фундамент</button><button type="button" data-t="wall">▮ Стена</button><button type="button" data-t="del">🗑 Снести</button><button type="button" id="wlow">⬇ Стены ниже</button><button type="button" id="bdone">✓ Готово</button><div id="btip"></div></div>
 <button id="wear" type="button" aria-label="Выбрать персонажа" aria-expanded="false"><img alt=""></button>
 <div id="who" role="menu" aria-label="Персонажи"></div>
 <div id="pie" role="menu"><button type="button" id="pGo">🚶 Идти сюда</button><button type="button" id="pDig">🟫 Грядка квадрат</button><button type="button" id="pSemi">◗ Полукруг</button></div>
@@ -128,7 +137,8 @@ scene.add(sun,sun.target);
 const DIGN=512,DIGH=128,digData=new Uint8Array(DIGN*DIGN*4);
 const digTex=new THREE.DataTexture(digData,DIGN,DIGN);digTex.magFilter=digTex.minFilter=THREE.LinearFilter;digTex.needsUpdate=true;
 const GLSL_DIG=`uniform sampler2D uDig;
-float digAt(vec2 p){vec2 uv=(p+${DIGH}.)/${2*DIGH}.;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uDig,uv).r;}`;
+float digAt(vec2 p){vec2 uv=(p+${DIGH}.)/${2*DIGH}.;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uDig,uv).r;}
+float coverAt(vec2 p){vec2 uv=(p+${DIGH}.)/${2*DIGH}.;if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return 0.;return texture2D(uDig,uv).g;}`;
 // ================= ground: four textures blended smoothly =================
 const texLoader=new THREE.TextureLoader();
 const tex=n=>{const t=texLoader.load(murl(n,'jpg'));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
@@ -184,7 +194,7 @@ function grassMat(R,kind,base){
       float dens=${['ww.x+ww.y*.45','ww.x*.9+ww.y*.3','ww.x*sstep(.5,.9,ww.x)','ww.x+ww.y*.3'][kind]};
       ${kind===1?'dens*=sstep(-.1,.5,sin(wp.x*1.3+sin(wp.y*.9)*2.)*sin(wp.y*1.1+.4)+.25*sin(wp.x*.31));':''}
       float edge=1.-sstep(uR*.7,uR,length(rel));
-      float s=sstep(.25,.6,dens)*edge*(1.-sstep(.04,.3,digAt(wp)));   // no grass on dug soil
+      float s=sstep(.25,.6,dens)*edge*(1.-sstep(.04,.3,max(digAt(wp),coverAt(wp))));   // no grass on dug soil
       vec3 lp=(instanceMatrix*vec4(transformed,0.)).xyz*s;
       float k=${kind===3?'pow(transformed.y/.154,2.)*.05':'transformed.y*transformed.y'};
       float gust=.55+.45*sin(wp.x*.07+wp.y*.03-uTime*1.4);
@@ -233,7 +243,9 @@ const CH=100,NCH=Math.ceil(2*HALF/CH);
 const grid=new Map(),gkey=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);  // obstacles by 8 m cells
 function addObstacle(x,z,r){const k=gkey(x,z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push({x,z,r})}
 function nearObstacles(x,z){const out=[],cx=Math.floor(x/8),cz=Math.floor(z/8);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=grid.get((cx+i)+','+(cz+j));if(a)out.push(...a)}return out}
-function free(x,z,c){return nearObstacles(x,z).every(o=>Math.hypot(o.x-x,o.z-z)>o.r+c)}
+let buildMode=false,tool=null,drawing=null,wallsLow=false,nextId=1;
+const foundations=[],walls=[],floorMeshes=[];
+function free(x,z,c){return !onFoundation(x,z,c)&&nearObstacles(x,z).every(o=>Math.hypot(o.x-x,o.z-z)>o.r+c)}
 // place: returns spots across the world where wantFn(weights) says yes
 function spots(count,clear,want){
   const out=[];for(let t=0;t<count*12&&out.length<count;t++){const x=(rnd()*2-1)*(HALF-10),z=(rnd()*2-1)*(HALF-10);
@@ -347,7 +359,7 @@ function moveHero(dt){
   let nx=p.x+vx*Math.min(sp,d),nz=p.z+vz*Math.min(sp,d);
   for(const o of near){const ox=nx-o.x,oz=nz-o.z,od=Math.hypot(ox,oz),rr=o.r+.35;if(od<rr){nx=o.x+ox/od*rr;nz=o.z+oz/od*rr}}
   nx=Math.max(-HALF+5,Math.min(HALF-5,nx));nz=Math.max(-HALF+5,Math.min(HALF-5,nz));
-  p.set(nx,height(nx,nz),nz);
+  p.set(nx,groundY(nx,nz),nz);
   const ang=Math.atan2(vx,vz);let da=ang-hero.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));hero.rotation.y+=da*Math.min(1,dt*10);
 }
 
@@ -369,6 +381,7 @@ const el=renderer.domElement,ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function panBy(dx,dy){const k=cam.dist*.0019*(800/innerHeight),s=Math.sin(cam.az),c=Math.cos(cam.az);cam.x+=(-dx*c-dy*s)*k;cam.z+=(dx*s-dy*c)*k;cam.goal=null}
 // find where a screen point hits the ground by stepping along the ray
 function groundAt(x,y){
+  {ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(h)return{x:h.point.x,z:h.point.z,y:h.point.y}}
   ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const o=ray.ray.origin,d=ray.ray.direction;
   let t=0,prev=0;for(let i=0;i<600;i++){t+=.5;const px=o.x+d.x*t,pz=o.z+d.z*t,py=o.y+d.y*t;if(py<height(px,pz)){
     let a=prev,b=t;for(let k=0;k<12;k++){const m=(a+b)/2;(o.y+d.y*m<height(o.x+d.x*m,o.z+d.z*m))?b=m:a=m}return{x:o.x+d.x*b,z:o.z+d.z*b}}prev=t}
@@ -481,12 +494,17 @@ function updateDig(dt){
 }
 
 el.addEventListener('pointerdown',e=>{who.classList.remove('open');wear.setAttribute('aria-expanded','false');el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button});
+  if(buildMode&&tool&&tool!=='del'&&ptrs.size===1&&e.button===0)drawStart(e.clientX,e.clientY);else if(ptrs.size>1)drawCancel();
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
 el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1){if(p.b===2||e.shiftKey)cam.az-=dx*.006;else if(Math.hypot(p.x-p.sx,p.y-p.sy)>6){panBy(dx,dy);if(pieAt)closePie()}}
+  if(ptrs.size===1&&drawing){drawMove(p.x,p.y)}
+  else if(ptrs.size===1){if(p.b===2||e.shiftKey)cam.az-=dx*.006;else if(Math.hypot(p.x-p.sx,p.y-p.sy)>6){panBy(dx,dy);if(pieAt)closePie()}}
   else if(ptrs.size===2&&gest){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
     cam.dist*=gest.d/d;let da=ang-gest.ang;da=Math.atan2(Math.sin(da),Math.cos(da));cam.az+=da;panBy(cx-gest.cx,cy-gest.cy);Object.assign(gest,{d,ang,cx,cy})}});
 const up=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
+  if(drawing){drawEnd();return}
+  if(buildMode&&tool==='del'&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8){demolish(p.x,p.y);return}
+  if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8)return;
   if(!gest&&p.b===0&&Math.hypot(p.x-p.sx,p.y-p.sy)<8&&performance.now()-p.t<400)tap(p.x,p.y);
   if(ptrs.size===0)gest=null};
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
@@ -496,6 +514,94 @@ addEventListener('keydown',e=>{if(e.key==='q'||e.key==='Q')cam.az+=.15;if(e.key=
 document.getElementById('me').addEventListener('click',()=>{cam.goal={x:hero.position.x,z:hero.position.z}});
 const hint=document.getElementById('hint');let hintOff=false;function hideHint(){if(!hintOff){hintOff=true;setTimeout(()=>hint.style.opacity=0,2500)}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// ================= building: foundations and thin walls on a 1 m grid =================
+const FH=.45,WH=2.6,WT=.12;
+function plankTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  for(let i=0;i<8;i++){const y=i*32,l=150+((i*37)%30);g.fillStyle=`rgb(${l+40},${l},${l-50})`;g.fillRect(0,y,256,32);g.fillStyle='rgba(60,35,15,.35)';g.fillRect(0,y,256,2);
+    const off=(i*97)%256;g.fillRect(off,y,2,32);for(let k=0;k<12;k++){g.fillStyle=`rgba(90,55,25,${.05+(k%3)*.03})`;g.fillRect(0,y+4+k*2,256,1)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const floorTex=plankTex();
+const matFloor=new THREE.MeshStandardMaterial({map:floorTex,roughness:.7}),matStone=new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:.95}),
+  matWall=new THREE.MeshStandardMaterial({color:0xf2ebdc,roughness:.9}),matCap=new THREE.MeshStandardMaterial({color:0xd9cdb5,roughness:.9}),
+  matGhost=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.45,depthWrite:false}),matBad=new THREE.MeshBasicMaterial({color:0xff6a5a,transparent:true,opacity:.45,depthWrite:false});
+function onFoundation(x,z,pad=0){for(const f of foundations)if(x>f.x0-pad&&x<f.x1+pad&&z>f.z0-pad&&z<f.z1+pad)return f;return null}
+function groundY(x,z){const f=onFoundation(x,z);return f?f.top:height(x,z)}
+function areaH(x0,z0,x1,z1){let lo=1e9,hi=-1e9;for(let x=x0;x<=x1;x+=.5)for(let z=z0;z<=z1;z+=.5){const h=height(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h)}return [lo,hi]}
+function paintCover(x0,z0,x1,z1,v){const px=m=>Math.round((m+DIGH)/(2*DIGH)*DIGN);
+  for(let z=px(z0-.3);z<=px(z1+.3);z++)for(let x=px(x0-.3);x<=px(x1+.3);x++){if(x<0||z<0||x>=DIGN||z>=DIGN)continue;digData[(z*DIGN+x)*4+1]=v}digTex.needsUpdate=true}
+function makeFoundation(x0,z0,x1,z1){
+  const [lo,hi]=areaH(x0,z0,x1,z1),top=hi+FH,w=x1-x0,d=z1-z0,h=top-(lo-.3);
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h-.04,d),matStone);body.position.set((x0+x1)/2,lo-.3+(h-.04)/2,(z0+z1)/2);
+  const fl=new THREE.BoxGeometry(w,.04,d);const uv=fl.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/2,uv.getY(i)*d/2);
+  const floor=new THREE.Mesh(fl,matFloor);floor.position.set((x0+x1)/2,top-.02,(z0+z1)/2);
+  for(const m of [body,floor]){m.castShadow=m.receiveShadow=true;g.add(m)}scene.add(g);
+  const f={id:nextId++,kind:'found',x0,z0,x1,z1,top,group:g};body.userData.ref=floor.userData.ref=f;floorMeshes.push(floor,body);foundations.push(f);paintCover(x0,z0,x1,z1,255);return f;
+}
+function wallBase(ax,az,bx,bz){
+  const mx=(ax+bx)/2,mz=(az+bz)/2,f=onFoundation(mx+(bz-az)*.001,mz+(ax-bx)*.001)||onFoundation(mx,mz,.05);
+  let lo=1e9,hi=-1e9;const L=Math.hypot(bx-ax,bz-az);for(let t=0;t<=1.0001;t+=.5/Math.max(L,.5)){const h=height(ax+(bx-ax)*t,az+(bz-az)*t);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+  return f?{base:f.top,bottom:f.top}:{base:hi,bottom:lo-.25};
+}
+function makeWall(ax,az,bx,bz){
+  const L=Math.hypot(bx-ax,bz-az);if(L<.5)return null;
+  const {base,bottom}=wallBase(ax,az,bx,bz),H=base+WH-bottom;
+  const g=new THREE.Group();g.position.set((ax+bx)/2,bottom,(az+bz)/2);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;
+  const geo=new THREE.BoxGeometry(L+WT,H,WT);geo.translate(0,H/2,0);const m=new THREE.Mesh(geo,matWall);m.castShadow=m.receiveShadow=true;g.add(m);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(L+WT+.02,.05,WT+.03),matCap);cap.position.y=H;g.add(cap);
+  scene.add(g);const w={id:nextId++,kind:'wall',ax,az,bx,bz,group:g,H,lowY:(base-bottom+.7)/H};m.userData.ref=cap.userData.ref=w;floorMeshes.push(m,cap);walls.push(w);
+  for(let t=0;t<=L;t+=.3){const x=ax+(bx-ax)*t/L,z=az+(bz-az)*t/L;const o={x,z,r:.12,wall:w.id};addObstacle(x,z,0);const a=grid.get(gkey(x,z));a[a.length-1]=o}
+  applyLow(w);return w;
+}
+function applyLow(w){w.group.scale.y=wallsLow?w.lowY:1}
+function removeThing(t){
+  scene.remove(t.group);t.group.traverse(m=>{if(m.isMesh){const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1);if(m.geometry)m.geometry.dispose()}});
+  if(t.kind==='wall'){walls.splice(walls.indexOf(t),1);for(const [k,a] of grid)grid.set(k,a.filter(o=>o.wall!==t.id))}
+  else{foundations.splice(foundations.indexOf(t),1);paintCover(t.x0,t.z0,t.x1,t.z1,0);for(const f of foundations)paintCover(f.x0,f.z0,f.x1,f.z1,255);
+    for(const w of [...walls]){const mx=(w.ax+w.bx)/2,mz=(w.az+w.bz)/2;if(mx>=t.x0&&mx<=t.x1&&mz>=t.z0&&mz<=t.z1)removeThing(w)}
+    const p=hero.position;p.y=groundY(p.x,p.z)}
+}
+function demolish(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(h&&h.object.userData.ref)removeThing(h.object.userData.ref)}
+// drawing with one finger
+const ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),matGhost);ghost.visible=false;scene.add(ghost);
+function drawStart(x,y){const h=groundAt(x,y);if(!h)return;drawing={a:h,b:h};drawMove(x,y)}
+function drawCancel(){drawing=null;ghost.visible=false}
+function drawMove(x,y){
+  if(!drawing)return;const h=groundAt(x,y);if(h)drawing.b=h;const a=drawing.a,b=drawing.b;
+  if(tool==='found'){
+    const x0=Math.floor(Math.min(a.x,b.x)),x1=Math.floor(Math.max(a.x,b.x))+1,z0=Math.floor(Math.min(a.z,b.z)),z1=Math.floor(Math.max(a.z,b.z))+1;
+    const [lo,hi]=areaH(x0,z0,x1,z1),ok=okFound(x0,z0,x1,z1);drawing.r={x0,z0,x1,z1,ok};
+    ghost.material=ok?matGhost:matBad;ghost.scale.set(x1-x0,hi+FH-lo+.1,z1-z0);ghost.position.set((x0+x1)/2,(lo+hi+FH)/2,(z0+z1)/2);ghost.rotation.y=0;ghost.visible=true;
+  }else{
+    const ax=Math.round(a.x),az=Math.round(a.z);let bx=Math.round(b.x),bz=Math.round(b.z);
+    if(Math.abs(bx-ax)>=Math.abs(bz-az))bz=az;else bx=ax;   // straight along the grid
+    const L=Math.hypot(bx-ax,bz-az),{base,bottom}=wallBase(ax,az,bx,bz);drawing.r={ax,az,bx,bz,ok:L>=1};
+    ghost.material=L>=1?matGhost:matBad;ghost.scale.set(Math.max(L,.2)+WT,base+WH-bottom,WT*1.5);ghost.position.set((ax+bx)/2,(base+WH+bottom)/2,(az+bz)/2);ghost.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;ghost.visible=true;
+  }
+}
+function okFound(x0,z0,x1,z1){
+  if((x1-x0)*(z1-z0)>400)return false;
+  for(const f of foundations)if(x0<f.x1&&x1>f.x0&&z0<f.z1&&z1>f.z0)return false;
+  for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5)if(nearObstacles(x,z).some(o=>!o.wall&&Math.hypot(o.x-x,o.z-z)<o.r+.1))return false;
+  for(const pl of plots.values())if(pl.c.cx+1>x0&&pl.c.cx-1<x1&&pl.c.cz+1>z0&&pl.c.cz-1<z1)return false;
+  return true;
+}
+function drawEnd(){const r=drawing&&drawing.r;drawCancel();if(!r||!r.ok)return;
+  if(tool==='found')makeFoundation(r.x0,r.z0,r.x1,r.z1);else makeWall(r.ax,r.az,r.bx,r.bz);}
+// build-mode buttons
+const bbar=document.getElementById('bbar'),btip=document.getElementById('btip'),bBtn=document.getElementById('build');
+const TIPS={found:'Проведи пальцем по земле — получится прямоугольный фундамент. Двумя пальцами — двигать камеру.',wall:'Проведи пальцем вдоль клеток — встанет стена. Стены можно ставить на землю и на фундамент.',del:'Нажми на стену или фундамент, чтобы убрать.'};
+function setTool(t){tool=t;bbar.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));btip.textContent=TIPS[t]||'Выбери, что строить.'}
+function setBuild(on){buildMode=on;bBtn.setAttribute('aria-pressed',on);bbar.classList.toggle('open',on);closePie();drawCancel();setTool(on?'found':null);gridHelper.visible=on;hideHint()}
+bBtn.onclick=()=>setBuild(!buildMode);document.getElementById('bdone').onclick=()=>setBuild(false);
+bbar.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+document.getElementById('wlow').onclick=e=>{wallsLow=!wallsLow;walls.forEach(applyLow);e.target.textContent=wallsLow?'⬆ Стены выше':'⬇ Стены ниже'};
+// a light grid around the camera in build mode
+const gridHelper=(()=>{const N=40,pos=[];for(let i=-N;i<=N;i++){pos.push(i,0,-N,i,0,N,-N,0,i,N,0,i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.25,depthWrite:false}));m.visible=false;scene.add(m);return m})();
+function updateGrid(){if(!gridHelper.visible)return;gridHelper.position.set(Math.round(cam.x),height(cam.x,cam.z)+.06,Math.round(cam.z))}
 
 // ================= animals wander, graze and run off =================
 const herd=[];
@@ -533,7 +639,7 @@ spawnAnimals(aCow,4,1.5,1,false);spawnAnimals(aHorse,3,1.9,1.3,false);spawnAnima
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
-  moveHero(dt);updateDig(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
+  moveHero(dt);updateDig(dt);updateGrid();mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
   markT+=dt;marker.material.opacity=Math.max(0,.9-markT*.9);marker.scale.setScalar(1+markT*.6);
@@ -542,7 +648,7 @@ renderer.setAnimationLoop(()=>{
 document.getElementById('load').style.opacity=0;setTimeout(()=>document.getElementById('load').remove(),700);
 // later actions (sit, garden, open door...) call doAction('Interact') etc.
 const doAction=name=>{const m=MOVES.find(x=>x[0]===name);if(m)doMove(m)};
-window.__dbg={digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
+window.__dbg={makeFoundation,makeWall,setBuild,setTool,walls,foundations,digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
 </script>
 </body>
 </html>
