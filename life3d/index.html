@@ -30,12 +30,29 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #pie button{border:0;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;color:#1d2a1a;white-space:nowrap}
 #pie button:disabled{opacity:.5}
 #build{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 136px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
-#build svg{width:28px;height:28px}#build[aria-pressed=true]{background:#ffe9c7}#build:focus-visible,#bbar button:focus-visible{outline:3px solid #2e7d32}
-#bbar{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(100% - 24px)}
-#bbar.open{display:flex}
-#bbar button{border:0;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);padding:9px 13px;font:inherit;font-size:15px;cursor:pointer;color:#1d2a1a}
-#bbar button[aria-pressed=true]{background:#ffd89a}
-#btip{flex-basis:100%;text-align:center;font-size:13px;background:rgba(255,255,255,.85);border-radius:10px;padding:4px 8px}
+#build svg{width:28px;height:28px}#build[aria-pressed=true]{background:#ffe9c7}#build:focus-visible{outline:3px solid #2e7d32}
+#bpanel{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:6px;padding:0 8px max(8px,env(safe-area-inset-bottom));pointer-events:none}
+#bpanel.open{display:flex}
+#bbody{pointer-events:auto;display:flex;gap:8px;align-items:stretch;background:linear-gradient(#f7fbff,#e3eef7);border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:8px;max-width:100%;border:2px solid #fff}
+#bside{grid-template-columns:repeat(1,64px)}
+#bcats{display:grid;grid-template-columns:repeat(3,64px);gap:4px;align-content:start}
+#bcats button{border:0;border-radius:12px;background:#fff;padding:5px 2px;font:inherit;font-size:11px;cursor:pointer;color:#1d3550;display:grid;justify-items:center;gap:1px}
+#bcats .ico{font-size:20px;line-height:1.1}
+#bcats button[aria-pressed=true]{background:#3d8fd6;color:#fff}
+#bitems{display:flex;gap:6px;overflow-x:auto;min-width:0;max-width:min(560px,52vw);padding-bottom:2px}
+.tile{flex:0 0 auto;width:84px;border:0;border-radius:12px;background:#fff;padding:4px 4px 6px;font:inherit;font-size:11px;cursor:pointer;color:#1d3550;display:grid;justify-items:center;gap:3px;box-shadow:inset 0 0 0 1px #c9dbea}
+.tile img{width:76px;height:76px;border-radius:8px;background:linear-gradient(#cfe6f7,#eaf4fb)}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 3px #3d8fd6;background:#eaf4ff}
+#bside{display:grid;gap:6px;align-content:start}
+#bside button{border:0;border-radius:12px;background:#fff;width:64px;padding:6px 2px;font:inherit;font-size:20px;cursor:pointer;color:#1d3550;display:grid;justify-items:center}
+#bside span{font-size:11px}
+#bside button[aria-pressed=true]{background:#ffd89a}
+#bside button:disabled{opacity:.4}
+#bdone{background:#4caf50!important;color:#fff!important}
+#bpanel button:focus-visible{outline:3px solid #2e7d32}
+#btip{pointer-events:none;text-align:center;font-size:13px;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 10px;max-width:560px}
+body.building #hint,body.building #me,body.building #wear{display:none}
+@media (max-width:640px){#bcats{grid-template-columns:repeat(2,58px)}#bitems{max-width:46vw}.tile{width:72px}.tile img{width:64px;height:64px}}
 #wear{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #wear:focus-visible{outline:3px solid #2e7d32}
 </style>
@@ -45,7 +62,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div id="load">Загружаю мир… (около 18 МБ)</div>
 <div id="hint">Нажми на землю и выбери: идти или копать грядку. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
 <button id="build" type="button" aria-label="Строить" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#b5651d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/></svg></button>
-<div id="bbar" role="toolbar" aria-label="Строительство"><button type="button" data-t="found">🧱 Фундамент</button><button type="button" data-t="wall">▮ Стена</button><button type="button" data-t="del">🗑 Снести</button><button type="button" id="wlow">⬇ Стены ниже</button><button type="button" id="bdone">✓ Готово</button><div id="btip"></div></div>
+<div id="bpanel" role="toolbar" aria-label="Строительство"><div id="btip"></div><div id="bbody"><nav id="bcats" aria-label="Разделы"></nav><div id="bitems"></div><div id="bside"><button type="button" id="bundo" disabled title="Отменить">↶<span>Отменить</span></button><button type="button" id="wlow" aria-pressed="false" title="Стены ниже">▤<span>Стены ниже</span></button><button type="button" id="bdone">✓<span>Готово</span></button></div></div></div>
 <button id="wear" type="button" aria-label="Выбрать персонажа" aria-expanded="false"><img alt=""></button>
 <div id="who" role="menu" aria-label="Персонажи"></div>
 <div id="pie" role="menu"><button type="button" id="pGo">🚶 Идти сюда</button><button type="button" id="pDig">🟫 Грядка квадрат</button><button type="button" id="pSemi">◗ Полукруг</button></div>
@@ -57,7 +74,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',k_wallDoorway:'80335fa25934f8b25f906a3ab1f41619',k_doorway:'73a430ea349846576e35a2722964caa7',k_doorwayFront:'d127d940723e67556c162065dfd41b07',k_wallWindow:'86c5d226c1c9fde0ee67c63e1828689f',k_wallWindowSlide:'61855d129cfbe32a9c0ecb09b105af91',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -244,7 +261,7 @@ const grid=new Map(),gkey=(x,z)=>Math.floor(x/8)+','+Math.floor(z/8);  // obstac
 function addObstacle(x,z,r){const k=gkey(x,z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push({x,z,r})}
 function nearObstacles(x,z){const out=[],cx=Math.floor(x/8),cz=Math.floor(z/8);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=grid.get((cx+i)+','+(cz+j));if(a)out.push(...a)}return out}
 let buildMode=false,tool=null,drawing=null,wallsLow=false,nextId=1;
-const foundations=[],walls=[],floorMeshes=[];
+const foundations=[],floorMeshes=[];let KIT={};
 function free(x,z,c){return !onFoundation(x,z,c)&&nearObstacles(x,z).every(o=>Math.hypot(o.x-x,o.z-z)>o.r+c)}
 // place: returns spots across the world where wantFn(weights) says yes
 function spots(count,clear,want){
@@ -284,8 +301,9 @@ function variants(src,targetH){
 // ================= load models =================
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
-const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump'].map(n=>load(murl(n))));
+const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump,k1,k2,k3,k4,k5]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump','k_wallDoorway','k_doorway','k_doorwayFront','k_wallWindow','k_wallWindowSlide'].map(n=>load(murl(n))));
 addClumps(gClump);
+Object.assign(KIT,{k_wallDoorway:k1,k_doorway:k2,k_doorwayFront:k3,k_wallWindow:k4,k_wallWindowSlide:k5});
 const D=mobile?.6:1;   // fewer objects on phones
 scatter(prep(tA,9),spots(500*D,4,w=>w.forest*.8+w.grass*.12),.75,1.3,.6);
 for(const v of variants(tB,4.5))scatter(v,spots(330*D,3,w=>w.forest+w.grass*.05),.7,1.5,.5);
@@ -349,11 +367,15 @@ function moveHero(dt){
     if(A.up&&now<A.up)return;
     action=null;}
   if(!target){if(cur===acts.Wave&&cur.isRunning())return;playAnim('idle');return}
-  const p=hero.position,dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);
-  if(d<.15){target=null;playAnim('idle');if(onArrive){const f=onArrive;onArrive=null;f()}return}
-  const run=d>10,sp=(run?4.6:1.8)*dt;playAnim(run?'run':'walk');
+  const p=hero.position,wp=target.path&&target.path.length?target.path[0]:target,dx=wp.x-p.x,dz=wp.z-p.z,d=Math.hypot(dx,dz);
+  if(wp!==target&&d<.35){target.path.shift();return}
+  const left=Math.hypot(target.x-p.x,target.z-p.z);
+  if(wp===target&&d<.15){target=null;playAnim('idle');if(onArrive){const f=onArrive;onArrive=null;f()}return}
+  // stuck: no progress for a while -> stop instead of walking on the spot
+  target.t=(target.t||0)+dt;if(target.t>1.2){if(left>target.best-.1){target=null;onArrive=null;playAnim('idle');return}target.best=left;target.t=0}
+  const run=left>10,sp=(run?4.6:1.8)*dt;playAnim(run?'run':'walk');
   let vx=dx/d,vz=dz/d;const near=nearObstacles(p.x,p.z);
-  for(const o of near){const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),rr=o.r+.5;
+  for(const o of near){if(o.wall)continue;const ox=o.x-p.x,oz=o.z-p.z,od=Math.hypot(ox,oz),rr=o.r+.5;
     if(od<rr+1.2&&od<d&&ox*vx+oz*vz>0){const side=ox*vz-oz*vx>0?1:-1,push=(rr+1.2-od)/1.2;vx+=vz*side*push*1.5;vz+=-vx*side*push*1.5}}
   const L=Math.hypot(vx,vz)||1;vx/=L;vz/=L;
   let nx=p.x+vx*Math.min(sp,d),nz=p.z+vz*Math.min(sp,d);
@@ -398,7 +420,8 @@ function showPreview(c,shape,dir){const p=preview.geometry.attributes.position,b
   p.needsUpdate=true;preview.position.set(c.cx,height(c.cx,c.cz),c.cz);preview.visible=true}
 function closePie(){pie.classList.remove('open');preview.visible=false;pieAt=null}
 function walkTo(tx,tz){for(const o of nearObstacles(tx,tz)){const ox=tx-o.x,oz=tz-o.z,od=Math.hypot(ox,oz)||1,rr=o.r+.4;if(od<rr){tx=o.x+ox/od*rr;tz=o.z+oz/od*rr}}
-  stopDig();onArrive=null;action=null;target={x:tx,z:tz};marker.position.set(tx,height(tx,tz)+.05,tz);markT=0;hideHint()}
+  stopDig();onArrive=null;action=null;const path=findPath(hero.position.x,hero.position.z,tx,tz);if(path.reach){tx=path.reach.x;tz=path.reach.z}
+  target={x:tx,z:tz,path:path.pts,best:1e9,t:0};marker.position.set(tx,height(tx,tz)+.05,tz);markT=0;hideHint()}
 function tap(x,y){
   if(pieAt){closePie();return}
   ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
@@ -494,7 +517,7 @@ function updateDig(dt){
 }
 
 el.addEventListener('pointerdown',e=>{who.classList.remove('open');wear.setAttribute('aria-expanded','false');el.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),b:e.button});
-  if(buildMode&&tool&&tool!=='del'&&ptrs.size===1&&e.button===0)drawStart(e.clientX,e.clientY);else if(ptrs.size>1)drawCancel();
+  if(buildMode&&DRAG_TOOLS.has(tool)&&ptrs.size===1&&e.button===0)drawStart(e.clientX,e.clientY);else if(ptrs.size>1)drawCancel();
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}});
 el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===1&&drawing){drawMove(p.x,p.y)}
@@ -503,7 +526,7 @@ el.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
     cam.dist*=gest.d/d;let da=ang-gest.ang;da=Math.atan2(Math.sin(da),Math.cos(da));cam.az+=da;panBy(cx-gest.cx,cy-gest.cy);Object.assign(gest,{d,ang,cx,cy})}});
 const up=e=>{const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
   if(drawing){drawEnd();return}
-  if(buildMode&&tool==='del'&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8){demolish(p.x,p.y);return}
+  if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8){if(tool==='del')demolish(p.x,p.y);else if(tool==='door'||tool==='win')placeOpening(p.x,p.y,curItem);return}
   if(buildMode&&!gest&&Math.hypot(p.x-p.sx,p.y-p.sy)<8)return;
   if(!gest&&p.b===0&&Math.hypot(p.x-p.sx,p.y-p.sy)<8&&performance.now()-p.t<400)tap(p.x,p.y);
   if(ptrs.size===0)gest=null};
@@ -515,70 +538,169 @@ document.getElementById('me').addEventListener('click',()=>{cam.goal={x:hero.pos
 const hint=document.getElementById('hint');let hintOff=false;function hideHint(){if(!hintOff){hintOff=true;setTimeout(()=>hint.style.opacity=0,2500)}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
-// ================= building: foundations and thin walls on a 1 m grid =================
+// ================= building (Sims-like): rooms, walls, floors, doors, windows on a 1 m grid =================
 const FH=.45,WH=2.6,WT=.12;
-function plankTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-  for(let i=0;i<8;i++){const y=i*32,l=150+((i*37)%30);g.fillStyle=`rgb(${l+40},${l},${l-50})`;g.fillRect(0,y,256,32);g.fillStyle='rgba(60,35,15,.35)';g.fillRect(0,y,256,2);
-    const off=(i*97)%256;g.fillRect(off,y,2,32);for(let k=0;k<12;k++){g.fillStyle=`rgba(90,55,25,${.05+(k%3)*.03})`;g.fillRect(0,y+4+k*2,256,1)}}
+function canvasTex(draw,rep=1){const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const floorTex=plankTex();
-const matFloor=new THREE.MeshStandardMaterial({map:floorTex,roughness:.7}),matStone=new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:.95}),
-  matWall=new THREE.MeshStandardMaterial({color:0xf2ebdc,roughness:.9}),matCap=new THREE.MeshStandardMaterial({color:0xd9cdb5,roughness:.9}),
+const TEX={
+  wood:canvasTex(g=>{for(let i=0;i<8;i++){const y=i*32,l=150+((i*37)%30);g.fillStyle=`rgb(${l+40},${l},${l-50})`;g.fillRect(0,y,256,32);g.fillStyle='rgba(60,35,15,.35)';g.fillRect(0,y,256,2);
+    g.fillRect((i*97)%256,y,2,32);for(let k=0;k<12;k++){g.fillStyle=`rgba(90,55,25,${.05+(k%3)*.03})`;g.fillRect(0,y+4+k*2,256,1)}}}),
+  tile:canvasTex(g=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){const l=200+((x*7+y*13)%5)*6;g.fillStyle=`rgb(${l},${l-6},${l-16})`;g.fillRect(x*64,y*64,64,64);g.strokeStyle='#9b9387';g.lineWidth=3;g.strokeRect(x*64,y*64,64,64)}}),
+  brick:canvasTex(g=>{g.fillStyle='#d8cfc2';g.fillRect(0,0,256,256);for(let r=0;r<8;r++)for(let k=-1;k<5;k++){const x=k*64+(r%2)*32,l=150+((r*5+k*3)%6)*9;g.fillStyle=`rgb(${l+40},${l-40},${l-60})`;g.fillRect(x+3,r*32+3,58,26)}})
+};
+const WALL_STYLES={white:{n:'Белая',c:0xf2ebdc},beige:{n:'Бежевая',c:0xe0c9a0},blue:{n:'Голубая',c:0xb3cde3},pink:{n:'Розовая',c:0xefc3bd},green:{n:'Мятная',c:0xc4e0c6},brick:{n:'Кирпич',c:0xffffff,map:'brick'}};
+const wallMats={};function wallMat(st){if(!wallMats[st]){const s=WALL_STYLES[st];wallMats[st]=new THREE.MeshStandardMaterial({color:s.c,map:s.map?TEX[s.map]:null,roughness:.9})}return wallMats[st]}
+const FLOOR_STYLES={wood:{n:'Доски',map:'wood'},tile:{n:'Плитка',map:'tile'}};
+const floorMats={};function floorMat(st){return floorMats[st]||(floorMats[st]=new THREE.MeshStandardMaterial({map:TEX[FLOOR_STYLES[st].map],roughness:.7}))}
+const matStone=new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:.95}),matCap=new THREE.MeshStandardMaterial({color:0xd9cdb5,roughness:.9}),
   matGhost=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.45,depthWrite:false}),matBad=new THREE.MeshBasicMaterial({color:0xff6a5a,transparent:true,opacity:.45,depthWrite:false});
 function onFoundation(x,z,pad=0){for(const f of foundations)if(x>f.x0-pad&&x<f.x1+pad&&z>f.z0-pad&&z<f.z1+pad)return f;return null}
 function groundY(x,z){const f=onFoundation(x,z);return f?f.top:height(x,z)}
 function areaH(x0,z0,x1,z1){let lo=1e9,hi=-1e9;for(let x=x0;x<=x1;x+=.5)for(let z=z0;z<=z1;z+=.5){const h=height(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h)}return [lo,hi]}
 function paintCover(x0,z0,x1,z1,v){const px=m=>Math.round((m+DIGH)/(2*DIGH)*DIGN);
   for(let z=px(z0-.3);z<=px(z1+.3);z++)for(let x=px(x0-.3);x<=px(x1+.3);x++){if(x<0||z<0||x>=DIGN||z>=DIGN)continue;digData[(z*DIGN+x)*4+1]=v}digTex.needsUpdate=true}
-function makeFoundation(x0,z0,x1,z1){
-  const [lo,hi]=areaH(x0,z0,x1,z1),top=hi+FH,w=x1-x0,d=z1-z0,h=top-(lo-.3);
+function makeFoundation(x0,z0,x1,z1,style='wood',fh=FH){
+  const [lo,hi]=areaH(x0,z0,x1,z1),top=hi+fh,w=x1-x0,d=z1-z0,h=top-(lo-.3);
   const g=new THREE.Group();
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h-.04,d),matStone);body.position.set((x0+x1)/2,lo-.3+(h-.04)/2,(z0+z1)/2);
   const fl=new THREE.BoxGeometry(w,.04,d);const uv=fl.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/2,uv.getY(i)*d/2);
-  const floor=new THREE.Mesh(fl,matFloor);floor.position.set((x0+x1)/2,top-.02,(z0+z1)/2);
+  const floor=new THREE.Mesh(fl,floorMat(style));floor.position.set((x0+x1)/2,top-.02,(z0+z1)/2);
   for(const m of [body,floor]){m.castShadow=m.receiveShadow=true;g.add(m)}scene.add(g);
-  const f={id:nextId++,kind:'found',x0,z0,x1,z1,top,group:g};body.userData.ref=floor.userData.ref=f;floorMeshes.push(floor,body);foundations.push(f);paintCover(x0,z0,x1,z1,255);return f;
+  const f={id:nextId++,kind:'found',x0,z0,x1,z1,top,group:g,style,fh};body.userData.ref=floor.userData.ref=f;floorMeshes.push(floor,body);foundations.push(f);paintCover(x0,z0,x1,z1,255);
+  if(!quiet){rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}return f;
 }
-function wallBase(ax,az,bx,bz){
-  const mx=(ax+bx)/2,mz=(az+bz)/2,f=onFoundation(mx+(bz-az)*.001,mz+(ax-bx)*.001)||onFoundation(mx,mz,.05);
-  let lo=1e9,hi=-1e9;const L=Math.hypot(bx-ax,bz-az);for(let t=0;t<=1.0001;t+=.5/Math.max(L,.5)){const h=height(ax+(bx-ax)*t,az+(bz-az)*t);lo=Math.min(lo,h);hi=Math.max(hi,h)}
-  return f?{base:f.top,bottom:f.top}:{base:hi,bottom:lo-.25};
+let quiet=false;
+// ---- walls are stored per 1 m edge: 'h,x,z' runs from (x,z) to (x+1,z); 'v,x,z' from (x,z) to (x,z+1)
+const edges=new Map(),openings=new Map(),roomCells=new Set(),doors=[];
+const ekey=(o,x,z)=>o+','+x+','+z;
+const eparse=k=>{const a=k.split(',');return [a[0],+a[1],+a[2]]};
+function edgeFound(o,x,z){const mx=o==='h'?x+.5:x,mz=o==='h'?z:z+.5,dx=o==='h'?0:.05,dz=o==='h'?.05:0;return onFoundation(mx+dx,mz+dz)||onFoundation(mx-dx,mz-dz)}
+function setEdge(o,x,z,on,style){const k=ekey(o,x,z);if(on){if(!edges.has(k))edges.set(k,{style})}else if(edges.has(k)){const e=edges.get(k);if(e.op)removeOpening(e.op);edges.delete(k)}}
+function addWallLine(ax,az,bx,bz,style){
+  if(az===bz)for(let x=Math.min(ax,bx);x<Math.max(ax,bx);x++)setEdge('h',x,az,true,style);
+  else for(let z=Math.min(az,bz);z<Math.max(az,bz);z++)setEdge('v',ax,z,true,style);
+  rebuildWalls();
 }
-function makeWall(ax,az,bx,bz){
-  const L=Math.hypot(bx-ax,bz-az);if(L<.5)return null;
-  const {base,bottom}=wallBase(ax,az,bx,bz),H=base+WH-bottom;
-  const g=new THREE.Group();g.position.set((ax+bx)/2,bottom,(az+bz)/2);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;
-  const geo=new THREE.BoxGeometry(L+WT,H,WT);geo.translate(0,H/2,0);const m=new THREE.Mesh(geo,matWall);m.castShadow=m.receiveShadow=true;g.add(m);
-  const cap=new THREE.Mesh(new THREE.BoxGeometry(L+WT+.02,.05,WT+.03),matCap);cap.position.y=H;g.add(cap);
-  scene.add(g);const w={id:nextId++,kind:'wall',ax,az,bx,bz,group:g,H,lowY:(base-bottom+.7)/H};m.userData.ref=cap.userData.ref=w;floorMeshes.push(m,cap);walls.push(w);
-  for(let t=0;t<=L;t+=.3){const x=ax+(bx-ax)*t/L,z=az+(bz-az)*t/L;const o={x,z,r:.12,wall:w.id};addObstacle(x,z,0);const a=grid.get(gkey(x,z));a[a.length-1]=o}
-  applyLow(w);return w;
+function addRoom(x0,z0,x1,z1,style){
+  const inR=(x,z)=>x>=x0&&x<x1&&z>=z0&&z<z1,isRoom=(x,z)=>inR(x,z)||roomCells.has(x+','+z);
+  // walls only where room meets outside; shared walls with an existing room disappear (the room grows)
+  for(let z=z0;z<=z1;z++)for(let x=x0;x<x1;x++)setEdge('h',x,z,isRoom(x,z-1)!==isRoom(x,z),style);
+  for(let x=x0;x<=x1;x++)for(let z=z0;z<z1;z++)setEdge('v',x,z,isRoom(x-1,z)!==isRoom(x,z),style);
+  for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++)roomCells.add(x+','+z);
+  // a floor under the new part, unless it already stands on a foundation
+  let covered=true;for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++)if(!onFoundation(x+.5,z+.5))covered=false;
+  if(!covered&&okFound(x0,z0,x1,z1))makeFoundation(x0,z0,x1,z1,'wood',.15);else rebuildWalls();
 }
-function applyLow(w){w.group.scale.y=wallsLow?w.lowY:1}
-function removeThing(t){
-  scene.remove(t.group);t.group.traverse(m=>{if(m.isMesh){const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1);if(m.geometry)m.geometry.dispose()}});
-  if(t.kind==='wall'){walls.splice(walls.indexOf(t),1);for(const [k,a] of grid)grid.set(k,a.filter(o=>o.wall!==t.id))}
-  else{foundations.splice(foundations.indexOf(t),1);paintCover(t.x0,t.z0,t.x1,t.z1,0);for(const f of foundations)paintCover(f.x0,f.z0,f.x1,f.z1,255);
-    for(const w of [...walls]){const mx=(w.ax+w.bx)/2,mz=(w.az+w.bz)/2;if(mx>=t.x0&&mx<=t.x1&&mz>=t.z0&&mz<=t.z1)removeThing(w)}
-    const p=hero.position;p.y=groundY(p.x,p.z)}
+function wallSpan(o,x,z,len){  // base and bottom of a wall piece
+  const f=edgeFound(o,x,z);if(f)return {base:f.top,bottom:f.top};
+  const bx=o==='h'?x+len:x,bz=o==='h'?z:z+len;let lo=1e9,hi=-1e9;
+  for(let t=0;t<=1.0001;t+=.25){const h=height(x+(bx-x)*t,z+(bz-z)*t);lo=Math.min(lo,h);hi=Math.max(hi,h)}return {base:hi,bottom:lo-.25};
 }
-function demolish(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(h&&h.object.userData.ref)removeThing(h.object.userData.ref)}
-// drawing with one finger
+const wallGroup=new THREE.Group();scene.add(wallGroup);
+function wallObstacles(o,x,z,len,skip){for(let t=0;t<=len+.001;t+=.25){if(skip&&skip(t))continue;const px=o==='h'?x+t:x,pz=o==='h'?z:z+t;addObstacle(px,pz,0);const a=grid.get(gkey(px,pz));a[a.length-1]={x:px,z:pz,r:.13,wall:1}}}
+function rebuildWalls(){
+  for(const m of [...wallGroup.children])wallGroup.remove(m);
+  for(let i=floorMeshes.length-1;i>=0;i--)if(floorMeshes[i].userData.isWall)floorMeshes.splice(i,1);
+  for(const [k,a] of grid)grid.set(k,a.filter(o=>!o.wall));
+  doors.length=0;const seen=new Set();
+  // plain walls: merge straight runs with the same colour and the same footing
+  for(const [k,e] of edges){if(e.op||seen.has(k))continue;const [o,x,z]=eparse(k);const step=o==='h'?[1,0]:[0,1],fid=(edgeFound(o,x,z)||{}).id;
+    const same=(xx,zz)=>{const q=edges.get(ekey(o,xx,zz));return q&&!q.op&&q.style===e.style&&(edgeFound(o,xx,zz)||{}).id===fid};
+    let sx=x,sz=z;while(same(sx-step[0],sz-step[1])){sx-=step[0];sz-=step[1]}
+    let len=0,keys=[];while(same(sx+step[0]*len,sz+step[1]*len)){const kk=ekey(o,sx+step[0]*len,sz+step[1]*len);keys.push(kk);seen.add(kk);len++}
+    const {base,bottom}=wallSpan(o,sx,sz,len),H=base+WH-bottom,g=new THREE.Group();
+    g.position.set(sx+(o==='h'?len/2:0),bottom,sz+(o==='h'?0:len/2));g.rotation.y=o==='h'?0:Math.PI/2;
+    const geo=new THREE.BoxGeometry(len+WT,H,WT);geo.translate(0,H/2,0);const m=new THREE.Mesh(geo,wallMat(e.style));
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(len+WT+.02,.05,WT+.03),matCap);cap.position.y=H;
+    for(const q of [m,cap]){q.castShadow=q.receiveShadow=true;q.userData={isWall:true,ref:{kind:'run',o,keys}};g.add(q);floorMeshes.push(q)}
+    g.userData.lowY=(base-bottom+.7)/H;wallGroup.add(g);wallObstacles(o,sx,sz,len);
+  }
+  // doors and windows (Kenney furniture kit pieces, 2 m wide, recoloured to the wall colour)
+  for(const [id,op] of openings){const {o,x,z,item}=op,e=edges.get(ekey(o,x,z));if(!e)continue;
+    const {base,bottom}=wallSpan(o,x,z,2),g=new THREE.Group();g.position.set(x,base,z);g.rotation.y=o==='h'?0:-Math.PI/2;
+    const piece=KIT[item.piece].scene.clone(true),inner=new THREE.Group();piece.position.z=.025;inner.add(piece);inner.scale.set(2,WH/1.29,WT/.09);g.add(inner);
+    piece.traverse(q=>{if(q.isMesh){if(q.material.name==='_defaultMat'||q.material.name==='metalDark')q.material=wallMat(e.style);q.castShadow=q.receiveShadow=true;q.userData={isWall:true,ref:{kind:'op',id}};floorMeshes.push(q)}});
+    if(base>bottom+.02){const f=new THREE.Mesh(new THREE.BoxGeometry(2,base-bottom,WT),wallMat(e.style));f.position.set(1,-(base-bottom)/2,0);f.castShadow=f.receiveShadow=true;f.userData={isWall:true,ref:{kind:'op',id}};floorMeshes.push(f);g.add(f)}
+    if(item.leaf){const hinge=new THREE.Group();hinge.position.set(.255,0,-.02);const leaf=KIT[item.leaf].scene.clone(true);hinge.add(leaf);inner.add(hinge);
+      leaf.traverse(q=>{if(q.isMesh)q.castShadow=true});doors.push({hinge,x:x+(o==='h'?1:0),z:z+(o==='h'?0:1),a:0})}
+    g.userData.lowY=.35;wallGroup.add(g);
+    wallObstacles(o,x,z,2,item.leaf?(t=>t>.45&&t<1.55):null);
+  }
+  applyLow();
+}
+function applyLow(){for(const g of wallGroup.children)g.scale.y=wallsLow?g.userData.lowY:1}
+function removeOpening(id){const op=openings.get(id);if(!op)return;for(const k of op.keys){const e=edges.get(k);if(e)e.op=null}openings.delete(id)}
+function placeOpening(sx,sy,item){const was=history.length;snapshot();if(!placeOpening2(sx,sy,item)){history.length=was;updUndo()}}
+function placeOpening2(sx,sy,item){
+  ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes.filter(m=>m.userData.isWall),false)[0];if(!h)return false;
+  const r=h.object.userData.ref;if(r.kind!=='run')return false;const o=r.o,p=h.point;
+  // nearest 2 m stretch of this wall line
+  let s=o==='h'?Math.round(p.x-1):Math.round(p.z-1);const fx=o==='h'?null:eparse(r.keys[0])[1],fz=o==='h'?eparse(r.keys[0])[2]:null;
+  for(const d of [0,1,-1]){const a=s+d,k1=o==='h'?ekey('h',a,fz):ekey('v',fx,a),k2=o==='h'?ekey('h',a+1,fz):ekey('v',fx,a+1),e1=edges.get(k1),e2=edges.get(k2);
+    if(e1&&e2&&!e1.op&&!e2.op&&(edgeFound(...eparse(k1))||{}).id===(edgeFound(...eparse(k2))||{}).id){const id=nextId++;
+      openings.set(id,{o,x:o==='h'?a:fx,z:o==='h'?fz:a,item,keys:[k1,k2]});e1.op=e2.op=id;rebuildWalls();return true}}
+  return false;
+}
+function demolish(sx,sy){
+  ndc.set(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(!h||!h.object.userData.ref)return;snapshot();const r=h.object.userData.ref;
+  if(r.kind==='op'){removeOpening(r.id);rebuildWalls();return}
+  if(r.kind==='run'){let best=r.keys[0],bd=1e9;for(const k of r.keys){const [o,x,z]=eparse(k),mx=o==='h'?x+.5:x,mz=o==='h'?z:z+.5,d=Math.hypot(mx-h.point.x,mz-h.point.z);if(d<bd){bd=d;best=k}}
+    setEdge(...eparse(best),false);rebuildWalls();return}
+  if(r.kind==='found'){const t=r;scene.remove(t.group);t.group.traverse(m=>{if(m.isMesh){const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1)}});
+    foundations.splice(foundations.indexOf(t),1);paintCover(t.x0,t.z0,t.x1,t.z1,0);for(const f of foundations)paintCover(f.x0,f.z0,f.x1,f.z1,255);
+    for(let x=t.x0;x<t.x1;x++)for(let z=t.z0;z<t.z1;z++)roomCells.delete(x+','+z);
+    for(const k of [...edges.keys()]){const [o,x,z]=eparse(k),mx=o==='h'?x+.5:x,mz=o==='h'?z:z+.5;if(mx>=t.x0&&mx<=t.x1&&mz>=t.z0&&mz<=t.z1)setEdge(o,x,z,false)}
+    rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}
+}
+function edgeBlocks(k){const e=edges.get(k);if(!e)return false;if(e.op){const op=openings.get(e.op);return !(op&&op.item.tool==='door')}return true}
+function stepOK(ax,az,bx,bz){return bx!==ax?!edgeBlocks(ekey('v',Math.max(ax,bx),az)):!edgeBlocks(ekey('h',ax,Math.max(az,bz)))}
+function cellFree(cx,cz){const x=cx+.5,z=cz+.5;return nearObstacles(x,z).every(o=>o.wall||Math.hypot(o.x-x,o.z-z)>o.r+.25)}
+function findPath(sx,sz,tx,tz){
+  const a=[Math.floor(sx),Math.floor(sz)],b=[Math.floor(tx),Math.floor(tz)];
+  if(a[0]===b[0]&&a[1]===b[1])return {pts:[]};
+  const pad=25,X0=Math.min(a[0],b[0])-pad,Z0=Math.min(a[1],b[1])-pad,W=Math.abs(a[0]-b[0])+2*pad+1,Hh=Math.abs(a[1]-b[1])+2*pad+1;
+  if(W*Hh>90000)return {pts:[]};      // very far: just walk straight
+  const id=(x,z)=>(z-Z0)*W+(x-X0),g=new Float32Array(W*Hh).fill(1e9),from=new Int32Array(W*Hh).fill(-1),closed=new Uint8Array(W*Hh);
+  const heap=[];const push=(n,f)=>{heap.push([f,n]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  const hcost=(x,z)=>Math.hypot(x-b[0],z-b[1]);const s0=id(...a);g[s0]=0;push(s0,hcost(...a));let best=s0,bestH=hcost(...a);
+  while(heap.length){const [,n]=pop();if(closed[n])continue;closed[n]=1;const x=n%W+X0,z=Math.floor(n/W)+Z0,hh=hcost(x,z);if(hh<bestH){bestH=hh;best=n}if(x===b[0]&&z===b[1])break;
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,nz=z+dz;if(nx<X0||nz<Z0||nx>=X0+W||nz>=Z0+Hh)continue;
+      if(!cellFree(nx,nz)&&!(nx===b[0]&&nz===b[1]))continue;
+      if(dx&&dz){if(!(stepOK(x,z,nx,z)&&stepOK(nx,z,nx,nz)&&stepOK(x,z,x,nz)&&stepOK(x,nz,nx,nz)&&cellFree(nx,z)&&cellFree(x,nz)))continue}
+      else if(!stepOK(x,z,nx,nz))continue;
+      const m=id(nx,nz),c=g[n]+(dx&&dz?1.414:1);if(c<g[m]){g[m]=c;from[m]=n;push(m,c+hcost(nx,nz))}}}
+  const pts=[];for(let n=best;n!==s0&&n>=0;n=from[n])pts.push({x:n%W+X0+.5,z:Math.floor(n/W)+Z0+.5});pts.reverse();
+  // can't get all the way (closed room): stop at the closest reachable spot
+  const reached=best===id(...b);if(!reached&&pts.length){const last=pts.pop();return {pts,reach:last}}
+  if(!reached)return {pts:[],reach:{x:sx,z:sz}};
+  // drop waypoints that a straight line can skip (only when no wall is crossed)
+  const out=[];let cx=sx,cz=sz;for(let i=0;i<pts.length;i++){const nxt=pts[i+1];if(nxt&&clearLine(cx,cz,nxt.x,nxt.z))continue;out.push(pts[i]);cx=pts[i].x;cz=pts[i].z}
+  if(out.length)out.pop();return {pts:out};
+}
+function clearLine(ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/.25);let px=Math.floor(ax),pz=Math.floor(az);
+  for(let i=1;i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n,cx=Math.floor(x),cz=Math.floor(z);
+    if(cx!==px||cz!==pz){if(cx!==px&&cz!==pz)return false;if(!stepOK(px,pz,cx,cz)||!cellFree(cx,cz))return false;px=cx;pz=cz}}return true}
+function updateDoors(dt){for(const d of doors){const near=Math.hypot(hero.position.x-d.x,hero.position.z-d.z)<1.6;d.a+=((near?-1.5:0)-d.a)*Math.min(1,dt*5);d.hinge.rotation.y=d.a}}
+// ---- dragging with one finger
+const DRAG_TOOLS=new Set(['room','wall','found']);
 const ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),matGhost);ghost.visible=false;scene.add(ghost);
+const ghostRoom=(()=>{const g=new THREE.Group();for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),matGhost);g.add(m)}g.visible=false;scene.add(g);return g})();
 function drawStart(x,y){const h=groundAt(x,y);if(!h)return;drawing={a:h,b:h};drawMove(x,y)}
-function drawCancel(){drawing=null;ghost.visible=false}
+function drawCancel(){drawing=null;ghost.visible=false;ghostRoom.visible=false}
+function rectOf(a,b){return {x0:Math.floor(Math.min(a.x,b.x)),x1:Math.floor(Math.max(a.x,b.x))+1,z0:Math.floor(Math.min(a.z,b.z)),z1:Math.floor(Math.max(a.z,b.z))+1}}
 function drawMove(x,y){
   if(!drawing)return;const h=groundAt(x,y);if(h)drawing.b=h;const a=drawing.a,b=drawing.b;
-  if(tool==='found'){
-    const x0=Math.floor(Math.min(a.x,b.x)),x1=Math.floor(Math.max(a.x,b.x))+1,z0=Math.floor(Math.min(a.z,b.z)),z1=Math.floor(Math.max(a.z,b.z))+1;
-    const [lo,hi]=areaH(x0,z0,x1,z1),ok=okFound(x0,z0,x1,z1);drawing.r={x0,z0,x1,z1,ok};
-    ghost.material=ok?matGhost:matBad;ghost.scale.set(x1-x0,hi+FH-lo+.1,z1-z0);ghost.position.set((x0+x1)/2,(lo+hi+FH)/2,(z0+z1)/2);ghost.rotation.y=0;ghost.visible=true;
-  }else{
-    const ax=Math.round(a.x),az=Math.round(a.z);let bx=Math.round(b.x),bz=Math.round(b.z);
-    if(Math.abs(bx-ax)>=Math.abs(bz-az))bz=az;else bx=ax;   // straight along the grid
-    const L=Math.hypot(bx-ax,bz-az),{base,bottom}=wallBase(ax,az,bx,bz);drawing.r={ax,az,bx,bz,ok:L>=1};
-    ghost.material=L>=1?matGhost:matBad;ghost.scale.set(Math.max(L,.2)+WT,base+WH-bottom,WT*1.5);ghost.position.set((ax+bx)/2,(base+WH+bottom)/2,(az+bz)/2);ghost.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;ghost.visible=true;
-  }
+  if(tool==='found'){const R=rectOf(a,b),[lo,hi]=areaH(R.x0,R.z0,R.x1,R.z1),ok=okFound(R.x0,R.z0,R.x1,R.z1);drawing.r={...R,ok};
+    ghost.material=ok?matGhost:matBad;ghost.scale.set(R.x1-R.x0,hi+FH-lo+.1,R.z1-R.z0);ghost.position.set((R.x0+R.x1)/2,(lo+hi+FH)/2,(R.z0+R.z1)/2);ghost.rotation.y=0;ghost.visible=true}
+  else if(tool==='room'){const R={x0:Math.round(Math.min(a.x,b.x)),x1:Math.round(Math.max(a.x,b.x)),z0:Math.round(Math.min(a.z,b.z)),z1:Math.round(Math.max(a.z,b.z))};
+    if(R.x1-R.x0<1)R.x1=R.x0+1;if(R.z1-R.z0<1)R.z1=R.z0+1;const ok=(R.x1-R.x0)*(R.z1-R.z0)<=400;drawing.r={...R,ok};
+    const y0=groundY((R.x0+R.x1)/2,(R.z0+R.z1)/2);const sides=[[R.x0,R.z0,R.x1,R.z0],[R.x0,R.z1,R.x1,R.z1],[R.x0,R.z0,R.x0,R.z1],[R.x1,R.z0,R.x1,R.z1]];
+    ghostRoom.children.forEach((m,i)=>{const [ax,az,bx,bz]=sides[i],L=Math.hypot(bx-ax,bz-az);m.material=ok?matGhost:matBad;m.scale.set(L+WT,WH,WT*1.5);m.position.set((ax+bx)/2,y0+WH/2,(az+bz)/2);m.rotation.y=az===bz?0:Math.PI/2});ghostRoom.visible=true}
+  else{const ax=Math.round(a.x),az=Math.round(a.z);let bx=Math.round(b.x),bz=Math.round(b.z);
+    if(Math.abs(bx-ax)>=Math.abs(bz-az))bz=az;else bx=ax;
+    const L=Math.hypot(bx-ax,bz-az),y0=groundY((ax+bx)/2,(az+bz)/2);drawing.r={ax,az,bx,bz,ok:L>=1};
+    ghost.material=L>=1?matGhost:matBad;ghost.scale.set(Math.max(L,.2)+WT,WH,WT*1.5);ghost.position.set((ax+bx)/2,y0+WH/2,(az+bz)/2);ghost.rotation.y=az===bz?0:Math.PI/2;ghost.visible=true}
 }
 function okFound(x0,z0,x1,z1){
   if((x1-x0)*(z1-z0)>400)return false;
@@ -587,21 +709,63 @@ function okFound(x0,z0,x1,z1){
   for(const pl of plots.values())if(pl.c.cx+1>x0&&pl.c.cx-1<x1&&pl.c.cz+1>z0&&pl.c.cz-1<z1)return false;
   return true;
 }
-function drawEnd(){const r=drawing&&drawing.r;drawCancel();if(!r||!r.ok)return;
-  if(tool==='found')makeFoundation(r.x0,r.z0,r.x1,r.z1);else makeWall(r.ax,r.az,r.bx,r.bz);}
-// build-mode buttons
-const bbar=document.getElementById('bbar'),btip=document.getElementById('btip'),bBtn=document.getElementById('build');
-const TIPS={found:'Проведи пальцем по земле — получится прямоугольный фундамент. Двумя пальцами — двигать камеру.',wall:'Проведи пальцем вдоль клеток — встанет стена. Стены можно ставить на землю и на фундамент.',del:'Нажми на стену или фундамент, чтобы убрать.'};
-function setTool(t){tool=t;bbar.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));btip.textContent=TIPS[t]||'Выбери, что строить.'}
-function setBuild(on){buildMode=on;bBtn.setAttribute('aria-pressed',on);bbar.classList.toggle('open',on);closePie();drawCancel();setTool(on?'found':null);gridHelper.visible=on;hideHint()}
+function drawEnd(){const r=drawing&&drawing.r;drawCancel();if(!r||!r.ok)return;snapshot();
+  if(tool==='found')makeFoundation(r.x0,r.z0,r.x1,r.z1,curItem.style);
+  else if(tool==='room')addRoom(r.x0,r.z0,r.x1,r.z1,curItem.style);
+  else addWallLine(r.ax,r.az,r.bx,r.bz,curItem.style);}
+// ---- the catalogue at the bottom (like the build-mode catalogue in life-sim games)
+const CATS=[
+  {id:'room',n:'Комната',ico:'⌂',items:Object.keys(WALL_STYLES).map(s=>({tool:'room',style:s,n:'Комната: '+WALL_STYLES[s].n.toLowerCase()}))},
+  {id:'wall',n:'Стены',ico:'▮',items:Object.keys(WALL_STYLES).map(s=>({tool:'wall',style:s,n:WALL_STYLES[s].n}))},
+  {id:'found',n:'Фундамент',ico:'▭',items:Object.keys(FLOOR_STYLES).map(s=>({tool:'found',style:s,n:FLOOR_STYLES[s].n}))},
+  {id:'door',n:'Двери',ico:'🚪',items:[{tool:'door',piece:'k_wallDoorway',leaf:'k_doorway',n:'Деревянная'},{tool:'door',piece:'k_wallDoorway',leaf:'k_doorwayFront',n:'Со стеклом'},{tool:'door',piece:'k_wallDoorway',leaf:null,n:'Арка'}]},
+  {id:'win',n:'Окна',ico:'🪟',items:[{tool:'win',piece:'k_wallWindow',n:'Окно'},{tool:'win',piece:'k_wallWindowSlide',n:'Двойное'}]},
+  {id:'del',n:'Снести',ico:'🗑',items:[]}];
+const TIPS={room:'Проведи пальцем — получится комната со стенами и полом. Тяни новую комнату вплотную к старой — она станет больше.',wall:'Проведи пальцем вдоль клеток — встанет стена.',
+  found:'Проведи пальцем — получится фундамент.',door:'Нажми на стену — там появится дверь.',win:'Нажми на стену — там появится окно.',del:'Нажми на стену, дверь, окно или фундамент, чтобы убрать.'};
+let curItem=null;
+const bpanel=document.getElementById('bpanel'),bcats=document.getElementById('bcats'),bitems=document.getElementById('bitems'),btip=document.getElementById('btip'),bBtn=document.getElementById('build');
+function showCat(cid){const c=CATS.find(q=>q.id===cid);bcats.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));
+  bitems.innerHTML='';btip.textContent=TIPS[cid];
+  if(!c.items.length){tool='del';curItem=null;return}
+  c.items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<img alt="" src="${it.thumb||''}"><span>${it.n}</span>`;
+    b.onclick=()=>pickItem(it,b);bitems.append(b);if(i===0)pickItem(it,b)})}
+function pickItem(it,b){curItem=it;tool=it.tool;bitems.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',q===b))}
+for(const c of CATS){const b=document.createElement('button');b.type='button';b.dataset.c=c.id;b.innerHTML=`<span class="ico">${c.ico}</span><span>${c.n}</span>`;b.onclick=()=>showCat(c.id);bcats.append(b)}
+// ---- undo: remember the whole building state before every change
+const history=[];
+function snapshot(){history.push({edges:[...edges].map(([k,e])=>[k,e.style]),ops:[...openings].map(([id,o])=>[id,{...o}]),rooms:[...roomCells],
+  founds:foundations.map(f=>[f.x0,f.z0,f.x1,f.z1,f.style,f.fh])});if(history.length>60)history.shift();updUndo()}
+function undo(){const h=history.pop();if(!h)return;
+  for(const f of [...foundations]){scene.remove(f.group);f.group.traverse(m=>{if(m.isMesh){const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1)}});paintCover(f.x0,f.z0,f.x1,f.z1,0)}
+  foundations.length=0;quiet=true;for(const a of h.founds)makeFoundation(...a);quiet=false;
+  edges.clear();for(const [k,st] of h.edges)edges.set(k,{style:st});openings.clear();for(const [id,o] of h.ops){openings.set(id,o);for(const k of o.keys)if(edges.get(k))edges.get(k).op=id}
+  roomCells.clear();h.rooms.forEach(c=>roomCells.add(c));rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z);updUndo()}
+function updUndo(){document.getElementById('bundo').disabled=!history.length}
+document.getElementById('bundo').onclick=undo;
+addEventListener('keydown',e=>{if(buildMode&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+function setBuild(on){buildMode=on;bBtn.setAttribute('aria-pressed',on);bpanel.classList.toggle('open',on);document.body.classList.toggle('building',on);closePie();drawCancel();
+  if(on){showCat('room')}else{tool=null;curItem=null}gridHelper.visible=on;hideHint()}
 bBtn.onclick=()=>setBuild(!buildMode);document.getElementById('bdone').onclick=()=>setBuild(false);
-bbar.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
-document.getElementById('wlow').onclick=e=>{wallsLow=!wallsLow;walls.forEach(applyLow);e.target.textContent=wallsLow?'⬆ Стены выше':'⬇ Стены ниже'};
-// a light grid around the camera in build mode
-const gridHelper=(()=>{const N=40,pos=[];for(let i=-N;i<=N;i++){pos.push(i,0,-N,i,0,N,-N,0,i,N,0,i)}
+document.getElementById('wlow').onclick=e=>{wallsLow=!wallsLow;applyLow();e.currentTarget.setAttribute('aria-pressed',wallsLow)};
+const gridHelper=(()=>{const N=30,pos=[];for(let i=-N;i<=N;i++){pos.push(i,0,-N,i,0,N,-N,0,i,N,0,i)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.25,depthWrite:false}));m.visible=false;scene.add(m);return m})();
+  const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false}));m.visible=false;scene.add(m);return m})();
 function updateGrid(){if(!gridHelper.visible)return;gridHelper.position.set(Math.round(cam.x),height(cam.x,cam.z)+.06,Math.round(cam.z))}
+// ---- catalogue pictures are drawn once with a small second renderer
+async function makeThumbs(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(128,128);r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
+  const shot=(obj,camPos,look)=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xffffff,0x889977,2.2));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(3,5,4);s.add(d);s.add(obj);
+    const c=new THREE.PerspectiveCamera(30,1,.1,100);c.position.set(...camPos);c.lookAt(...look);r.render(s,c);return r.domElement.toDataURL('image/png')};
+  const box=(w,h,d,m,x=0,y=0,z=0)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);return q};
+  for(const it of CATS[0].items){const g=new THREE.Group(),m=wallMat(it.style);g.add(box(3,.06,3,floorMat('wood'),0,.03,0));
+    g.add(box(3,1.3,.1,m,0,.65,-1.5),box(.1,1.3,3,m,-1.5,.65,0),box(3,.5,.1,m,0,.25,1.5),box(.1,.5,3,m,1.5,.25,0));it.thumb=shot(g,[4.2,4.6,5.2],[0,.3,0])}
+  for(const it of CATS[1].items){const g=new THREE.Group();g.add(box(2,2.4,.14,wallMat(it.style),0,1.2,0));it.thumb=shot(g,[1.6,1.7,3.6],[0,1.2,0])}
+  for(const it of CATS[2].items){const g=new THREE.Group();g.add(box(2.4,.4,2.4,matStone,0,.2,0),box(2.4,.04,2.4,floorMat(it.style),0,.42,0));it.thumb=shot(g,[2.4,2.8,3.4],[0,.2,0])}
+  for(const it of [...CATS[3].items,...CATS[4].items]){const g=new THREE.Group(),p=KIT[it.piece].scene.clone(true);p.traverse(q=>{if(q.isMesh&&(q.material.name==='_defaultMat'||q.material.name==='metalDark'))q.material=wallMat('white')});g.add(p);
+    if(it.leaf){const l=KIT[it.leaf].scene.clone(true);l.position.set(.255,0,-.02);g.add(l)}it.thumb=shot(g,[.5+.5,0.75,2.2],[.5,.62,0])}
+  r.dispose();
+}
 
 // ================= animals wander, graze and run off =================
 const herd=[];
@@ -633,13 +797,14 @@ function updateAnimals(dt){
     if(Math.hypot(p.x-cam.x,p.z-cam.z)<110)A.mx.update(dt);
   }
 }
+makeThumbs();
 spawnAnimals(aCow,4,1.5,1,false);spawnAnimals(aHorse,3,1.9,1.3,false);spawnAnimals(aFox,3,.6,1.5,true);
 
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
-  moveHero(dt);updateDig(dt);updateGrid();mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
+  moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
   markT+=dt;marker.material.opacity=Math.max(0,.9-markT*.9);marker.scale.setScalar(1+markT*.6);
@@ -648,7 +813,7 @@ renderer.setAnimationLoop(()=>{
 document.getElementById('load').style.opacity=0;setTimeout(()=>document.getElementById('load').remove(),700);
 // later actions (sit, garden, open door...) call doAction('Interact') etc.
 const doAction=name=>{const m=MOVES.find(x=>x[0]===name);if(m)doMove(m)};
-window.__dbg={makeFoundation,makeWall,setBuild,setTool,walls,foundations,digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
+window.__dbg={camera,undo,findPath,walkTo,makeFoundation,addRoom,addWallLine,placeOpening,setBuild,showCat,edges,openings,foundations,digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
 </script>
 </body>
 </html>
