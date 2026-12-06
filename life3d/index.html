@@ -16,6 +16,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#9fd3f0;font-size:17px;font-weight:600;transition:opacity .6s;text-align:center;padding:16px}
 #hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.85);padding:8px 14px;border-radius:14px;font-size:14px;pointer-events:none;transition:opacity 1s;text-align:center;max-width:calc(100% - 120px)}
 #me{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
+#me[aria-pressed=true]{background:#2e7d32}#me[aria-pressed=true] svg{stroke:#fff}
 #me:focus-visible{outline:3px solid #2e7d32}
 #me svg{width:28px;height:28px}
 #wear img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#e8f2e2}
@@ -90,7 +91,9 @@ body.building #hint,body.building #me,body.building #wear{display:none}
 <div id="inv" aria-label="Сумка"><div id="hunger"><span>Сытость</span><div><i id="hbar"></i></div></div><div id="invItems"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="turn"><div>📱↻<p>Поверни телефон боком — так всё меню стройки поместится.</p><button type="button" id="turnOk">Продолжить так</button></div></div>
-<button id="me" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
+<div id="friends" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:14px;padding:5px 12px;font:14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5"></div>
+<button id="fs" type="button" aria-label="Во весь экран" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.9);font-size:22px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)">⛶</button>
+<button id="me" aria-pressed="false" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -411,7 +414,7 @@ function moveHero(dt){
 }
 
 // ================= camera: free pan, pinch zoom, twist rotate =================
-const cam={x:0,z:0,dist:30,az:.6,goal:null};
+const cam={x:0,z:0,dist:30,az:.6,goal:null,follow:false},meBtn=document.getElementById('me');
 function placeCamera(){
   cam.dist=Math.min(80,Math.max(6,cam.dist));cam.x=Math.max(-HALF+20,Math.min(HALF-20,cam.x));cam.z=Math.max(-HALF+20,Math.min(HALF-20,cam.z));
   const tilt=.48+(cam.dist-6)/74*.4,ty=height(cam.x,cam.z)+.8;
@@ -425,7 +428,7 @@ function placeCamera(){
 }
 const ptrs=new Map();let gest=null;
 const el=renderer.domElement,ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function panBy(dx,dy){const k=cam.dist*.0019*(800/innerHeight),s=Math.sin(cam.az),c=Math.cos(cam.az);cam.x+=(-dx*c-dy*s)*k;cam.z+=(dx*s-dy*c)*k;cam.goal=null}
+function panBy(dx,dy){const k=cam.dist*.0019*(800/innerHeight),s=Math.sin(cam.az),c=Math.cos(cam.az);cam.x+=(-dx*c-dy*s)*k;cam.z+=(dx*s-dy*c)*k;cam.goal=null;if(cam.follow){cam.follow=false;meBtn.setAttribute('aria-pressed',false)}}
 // find where a screen point hits the ground by stepping along the ray
 function groundAt(x,y){
   {ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(floorMeshes,false)[0];if(h)return{x:h.point.x,z:h.point.z,y:h.point.y}}
@@ -566,7 +569,7 @@ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('wheel',e=>{e.preventDefault();cam.dist*=Math.exp(e.deltaY*.0012)},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='q'||e.key==='Q')cam.az+=.15;if(e.key==='e'||e.key==='E')cam.az-=.15});
-document.getElementById('me').addEventListener('click',()=>{cam.goal={x:hero.position.x,z:hero.position.z}});
+meBtn.addEventListener('click',()=>{cam.follow=!cam.follow;meBtn.setAttribute('aria-pressed',cam.follow);if(cam.follow){cam.dist=Math.min(cam.dist,16);toast('Камера следит за героем')}else toast('Камера свободна')});
 const hint=document.getElementById('hint');let hintOff=false;function hideHint(){if(!hintOff){hintOff=true;setTimeout(()=>hint.style.opacity=0,2500)}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -827,15 +830,17 @@ function pickItem(it,b){curItem=it;tool=it.tool;if(TIPS[it.tool])btip.textConten
 for(const c of CATS){const b=document.createElement('button');b.type='button';b.dataset.c=c.id;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d3550" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[c.id]}</svg><span>${c.n}</span>`;b.onclick=()=>showCat(c.id);bcats.append(b)}
 // ---- undo: remember the whole building state before every change
 const history=[];
-function snapshot(){history.push({edges:[...edges].map(([k,e])=>[k,e.style]),ops:[...openings].map(([id,o])=>[id,{...o}]),rooms:[...roomCells],
-  founds:foundations.map(f=>[f.x0,f.z0,f.x1,f.z1,f.style,f.fh]),stairs:stairs.map(s=>[foundations.indexOf(s.f),s.cx,s.cz,s.dx,s.dz]),furn:furniture.map(f=>[f.name,f.x,f.y,f.z,f.rot])});if(history.length>60)history.shift();updUndo()}
-function undo(){const h=history.pop();if(!h)return;
+function getState(){return{edges:[...edges].map(([k,e])=>[k,e.style]),ops:[...openings].map(([id,o])=>[id,{...o}]),rooms:[...roomCells],
+  founds:foundations.map(f=>[f.x0,f.z0,f.x1,f.z1,f.style,f.fh]),stairs:stairs.map(s=>[foundations.indexOf(s.f),s.cx,s.cz,s.dx,s.dz]),furn:furniture.map(f=>[f.name,f.x,f.y,f.z,f.rot])}}
+function snapshot(){history.push(getState());if(history.length>60)history.shift();updUndo();worldDirty=true}
+function undo(){const h=history.pop();if(!h)return;applyState(h);updUndo();worldDirty=true}
+function applyState(h){
   for(const f of [...foundations]){scene.remove(f.group);f.group.traverse(m=>{if(m.isMesh){const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1)}});paintCover(f.x0,f.z0,f.x1,f.z1,0)}
   for(const st of [...stairs])removeStairs(st);for(const fu of [...furniture])removeFurniture(fu);
   foundations.length=0;quiet=true;for(const a of h.founds)makeFoundation(...a);quiet=false;
   for(const [fi,...a] of h.stairs)if(foundations[fi])makeStairs(foundations[fi],...a);for(const a of h.furn)addFurniture(...a);
   edges.clear();for(const [k,st] of h.edges)edges.set(k,{style:st});openings.clear();for(const [id,o] of h.ops){openings.set(id,o);for(const k of o.keys)if(edges.get(k))edges.get(k).op=id}
-  roomCells.clear();h.rooms.forEach(c=>roomCells.add(c));rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z);updUndo()}
+  roomCells.clear();h.rooms.forEach(c=>roomCells.add(c));rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}
 function updUndo(){document.getElementById('bundo').disabled=!history.length}
 document.getElementById('bundo').onclick=undo;
 document.getElementById('brot').onclick=()=>{lastRot=(lastRot+Math.PI/2)%(Math.PI*2);if(lastFurn)rotateFurniture(lastFurn)};
@@ -949,11 +954,43 @@ function updateAnimals(dt){
 makeThumbs();
 spawnAnimals(aCow,4,1.5,1,false);spawnAnimals(aHorse,3,1.9,1.3,false);spawnAnimals(aFox,3,.6,1.5,true);
 
+// ================= network: friends in the same world =================
+let worldDirty=false,room=null,db=null,lastWorld='',netT=0,wT=0,writing=false;const others=new Map(),myTab=Math.random().toString(36).slice(2);
+function avatarFor(peer,o){let a=others.get(peer);if(!a){a={g:new THREE.Group(),o:null,x:0,z:0,ry:0,an:''};scene.add(a.g);others.set(peer,a)}
+  if(o&&o!==a.o&&PEOPLE.some(q=>q[0]===o)){a.o=o;(async()=>{const src=outfitCache[o]=outfitCache[o]||await load(murl(o));if(a.o!==o||others.get(peer)!==a)return;
+    if(a.body)a.g.remove(a.body);const b=SkeletonUtils.clone(src.scene);b.scale.setScalar(1);b.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(b);b.scale.setScalar(1.75/(bb.max.y-bb.min.y));
+    b.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});a.body=b;a.g.add(b);a.mx=new THREE.AnimationMixer(b);a.acts={};for(const c of src.animations)a.acts[c.name]=a.mx.clipAction(c);a.cur=null;const n=a.an;a.an='';remotePlay(a,n||'Idle')})()}
+  return a}
+function remotePlay(a,n){if(!a.acts){a.an=n;return}if(n===a.an&&a.cur)return;const c=a.acts[n]||a.acts.Idle;if(!c)return;a.an=n;c.reset().play();if(a.cur&&a.cur!==c)a.cur.crossFadeTo(c,.25,false);a.cur=c}
+function net(dt){
+  for(const a of others.values()){const g=a.g,k=Math.min(1,dt*8);g.position.x+=(a.x-g.position.x)*k;g.position.z+=(a.z-g.position.z)*k;g.position.y=groundY(g.position.x,g.position.z);
+    let d=a.ry-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;if(a.mx)a.mx.update(dt)}
+  netT+=dt;if(room&&netT>.12){netT=0;
+    room.presence({x:+hero.position.x.toFixed(2),z:+hero.position.z.toFixed(2),ry:+hero.rotation.y.toFixed(2),an:cur&&cur.getClip?cur.getClip().name:'Idle',o:curWho}).catch(()=>{})}
+  wT+=dt;if(db&&worldDirty&&!writing&&wT>.8){wT=0;worldDirty=false;const j=JSON.stringify(getState());if(j!==lastWorld){lastWorld=j;writing=true;
+    db.doc('world/main').set({s:j,from:myTab,t:Date.now()}).catch(()=>{}).finally(()=>writing=false)}}
+}
+function updPeers(){const ps=room.peers().filter(p=>!p.sameTab&&p.kind==='viewer');const live=new Set();
+  for(const p of ps){const pr=p.presence||{};if(typeof pr.x!=='number')continue;live.add(p.peer);const a=avatarFor(p.peer,typeof pr.o==='string'?pr.o:'hoodie');
+    if(!a.seen){a.seen=1;a.g.position.set(pr.x,groundY(pr.x,+pr.z||0),+pr.z||0)}a.x=pr.x;a.z=+pr.z||0;a.ry=+pr.ry||0;remotePlay(a,typeof pr.an==='string'?pr.an:'Idle')}
+  for(const [k,a] of others)if(!live.has(k)){scene.remove(a.g);others.delete(k)}
+  const n=live.size,el=document.getElementById('friends');el.textContent=n?`👥 Друзей в игре: ${n}`:'';el.style.display=n?'block':'none'}
+(async()=>{try{
+  const cl=window.claude;if(!cl||!cl.use)return;
+  cl.use('db').then(d=>{if(!d)return;db=d;d.doc('world/main').onSnapshot(sn=>{const v=sn&&(typeof sn.data==='function'?sn.data():sn);if(!v||typeof v.s!=='string'||v.s===lastWorld||v.from===myTab)return;
+    try{const h=JSON.parse(v.s);lastWorld=v.s;applyState(h)}catch(e){}},()=>{})});
+  cl.use('room').then(r=>{if(!r)return;room=r;r.onPeers(updPeers,()=>{})});
+}catch(e){}})();
+
+{const fs=document.getElementById('fs'),de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(req){const upd=()=>fs.style.display=(document.fullscreenElement||document.webkitFullscreenElement)?'none':'block';upd();addEventListener('fullscreenchange',upd);
+    fs.onclick=()=>{try{const r=req.call(de);r&&r.catch&&r.catch(()=>toast('Браузер не разрешил полный экран'))}catch(e){}}}}
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
   moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);updateBusy(dt);updateGarden(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
+  if(cam.follow)cam.goal={x:hero.position.x,z:hero.position.z};net(dt);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
   markT+=dt;marker.material.opacity=Math.max(0,.9-markT*.9);marker.scale.setScalar(1+markT*.6);
