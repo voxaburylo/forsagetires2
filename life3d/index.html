@@ -17,6 +17,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #hint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(255,255,255,.85);padding:8px 14px;border-radius:14px;font-size:14px;pointer-events:none;transition:opacity 1s;text-align:center;max-width:calc(100% - 120px)}
 #me{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #me[aria-pressed=true]{background:#2e7d32}#me[aria-pressed=true] svg{stroke:#fff}
+#drive{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:none;gap:8px;z-index:6}#drive button{border:0;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:6px 14px;font:600 14px system-ui;display:grid;justify-items:center;font-size:22px;cursor:pointer;color:#1d3550}#drive span{font-size:12px}#drive button[aria-pressed=true]{background:#8d5a2b;color:#fff}
+body.driving #build{display:none}
 #me:focus-visible{outline:3px solid #2e7d32}
 #me svg{width:28px;height:28px}
 #wear img{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#e8f2e2}
@@ -97,6 +99,7 @@ body.building #hint,body.building #me,body.building #wear{display:none}
 <div id="friends" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:14px;padding:5px 12px;font:14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5"></div>
 <button id="fs" type="button" aria-label="Во весь экран" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.9);font-size:22px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)">⛶</button>
 <div id="clock" style="position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 54px);background:rgba(255,255,255,.9);border-radius:12px;padding:6px 10px;font:600 14px system-ui;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.15)"></div><div id="sleep" style="position:fixed;inset:0;background:#0b1020;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:20;display:grid;place-items:center;color:#fff;font:600 28px system-ui">😴 Z-z-z…</div>
+<div id="drive"><button type="button" id="dplow" aria-pressed="false">⛏<span>Плуг поднят</span></button><button type="button" id="dexit">🚪<span>Выйти</span></button></div>
 <button id="me" aria-pressed="false" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
 import * as THREE from 'three';
@@ -125,11 +128,13 @@ const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.5,260);
 const HALF=500;          // world is 1000 x 1000 m
 const GLSL_WORLD=`
 float sstep(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+float riverX(float z){return 34.+10.*sin(z*.03)+6.*sin(z*.011);}
+float riverD(vec2 p){return abs(p.x-riverX(p.y));}
 float worldH(vec2 p){
   float r=length(p);
   float h=16.*sin(p.x*.0062)*cos(p.y*.0051)+7.*sin(p.x*.017+p.y*.011+1.3)+5.*sin(p.x*.031)*sin(p.y*.027)
          +2.*sin(p.y*.045-p.x*.021)+.8*sin(p.x*.11+p.y*.09);
-  return h*sstep(14.,70.,r)+.2*sin(p.x*.2)*sin(p.y*.2);
+  return h*sstep(14.,70.,r)+.2*sin(p.x*.2)*sin(p.y*.2)-2.4*(1.-sstep(3.5,9.,riverD(p)));
 }
 float pathD(vec2 p){
   float a=abs(p.y-(55.*sin(p.x*.0065)+14.));
@@ -145,13 +150,16 @@ vec4 worldW(vec2 p){
   float rock=sstep(.62,.85,rockN(p))*sstep(30.,60.,r)*(1.-forest*.6);
   float path=1.-sstep(1.6,4.2,pathD(p));
   path*=sstep(6.,11.,r);
+  path=max(path,1.-sstep(5.5,8.5,riverD(p)));
   vec4 w=vec4(1.,forest,0.,0.);
   w.x*=1.-forest; w.xy*=1.-rock; w.w=rock;
   w.xyw*=1.-path; w.z=path;
   return w/(w.x+w.y+w.z+w.w+1e-4);
 }`;
 const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
-function height(x,z){
+const riverX=z=>34+10*Math.sin(z*.03)+6*Math.sin(z*.011),riverD=(x,z)=>Math.abs(x-riverX(z));
+function height(x,z){return baseH(x,z)-2.4*(1-sm(3.5,9,riverD(x,z)))}
+function baseH(x,z){
   const r=Math.hypot(x,z);
   const h=16*Math.sin(x*.0062)*Math.cos(z*.0051)+7*Math.sin(x*.017+z*.011+1.3)+5*Math.sin(x*.031)*Math.sin(z*.027)
          +2*Math.sin(z*.045-x*.021)+.8*Math.sin(x*.11+z*.09);
@@ -161,7 +169,7 @@ const pathD=(x,z)=>Math.min(Math.abs(z-(55*Math.sin(x*.0065)+14)),Math.abs(x-(48
 const forestN=(x,z)=>.55*Math.sin(x*.012+Math.sin(z*.009)*2)*Math.cos(z*.0105+1)+.35*Math.sin((x-z)*.019+.5)+.2*Math.sin(x*.045)*Math.cos(z*.05);
 const rockN=(x,z)=>.6*Math.sin(x*.021+2)*Math.sin(z*.024+1)+.4*Math.sin((x+z)*.037);
 function weights(x,z){
-  const r=Math.hypot(x,z),forest=sm(.18,.45,forestN(x,z))*sm(25,45,r),rock=sm(.62,.85,rockN(x,z))*sm(30,60,r)*(1-forest*.6),path=(1-sm(1.6,4.2,pathD(x,z)))*sm(6,11,r);
+  const r=Math.hypot(x,z),forest=sm(.18,.45,forestN(x,z))*sm(25,45,r),rock=sm(.62,.85,rockN(x,z))*sm(30,60,r)*(1-forest*.6),path=Math.max((1-sm(1.6,4.2,pathD(x,z)))*sm(6,11,r),1-sm(5.5,8.5,riverD(x,z)));
   let g=(1-forest)*(1-rock)*(1-path),f=forest*(1-rock)*(1-path),w=rock*(1-path),s=g+f+path+w+1e-4;
   return {grass:g/s,forest:f/s,path:path/s,rock:w/s};
 }
@@ -242,7 +250,7 @@ function grassMat(R,kind,base){
       float dens=${['ww.x+ww.y*.45','ww.x*.9+ww.y*.3','ww.x*sstep(.5,.9,ww.x)','ww.x+ww.y*.3'][kind]};
       ${kind===1?'dens*=sstep(-.1,.5,sin(wp.x*1.3+sin(wp.y*.9)*2.)*sin(wp.y*1.1+.4)+.25*sin(wp.x*.31));':''}
       float edge=1.-sstep(uR*.7,uR,length(rel));
-      float s=sstep(.25,.6,dens)*edge*(1.-sstep(.04,.3,max(digAt(wp),coverAt(wp))));   // no grass on dug soil
+      float s=sstep(.25,.6,dens)*edge*sstep(6.,7.5,riverD(wp))*(1.-sstep(.04,.3,max(digAt(wp),coverAt(wp))));   // no grass on dug soil
       vec3 lp=(instanceMatrix*vec4(transformed,0.)).xyz*s;
       float k=${kind===3?'pow(transformed.y/.154,2.)*.05':'transformed.y*transformed.y'};
       float gust=.55+.45*sin(wp.x*.07+wp.y*.03-uTime*1.4);
@@ -294,6 +302,31 @@ function nearObstacles(x,z){const out=[],cx=Math.floor(x/8),cz=Math.floor(z/8);f
 let buildMode=false,tool=null,drawing=null,wallsLow=false,nextId=1;
 const foundations=[],floorMeshes=[];let KIT={},PACK={};
 function free(x,z,c){return !onFoundation(x,z,c)&&nearObstacles(x,z).every(o=>Math.hypot(o.x-x,o.z-z)>o.r+c)}
+// ================= the river, its water and a wooden bridge =================
+const BR=(()=>{let z=26;for(let i=0;i<8;i++){const x=riverX(z);z=55*Math.sin(x*.0065)+14}return {x:riverX(z),z,half:10}})();
+function deckY(x){const t=Math.min(1,Math.max(0,(x-(BR.x-BR.half))/(2*BR.half)));const hL=height(BR.x-BR.half,BR.z),hR=height(BR.x+BR.half,BR.z);return hL+(hR-hL)*t+.55*Math.sin(Math.PI*t)+.12}
+const onBridge=(x,z)=>Math.abs(z-BR.z)<1.7&&Math.abs(x-BR.x)<BR.half;
+{ // water ribbon following the river
+  const pos=[],idx=[],W=7.2;let n=0;
+  for(let z=-HALF;z<=HALF;z+=2){const cx=riverX(z),y=baseH(cx,z)-1.05;pos.push(cx-W,y,z,cx+W,y,z);if(n){const a=(n-1)*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}n++}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const wm=new THREE.MeshStandardMaterial({color:0x3e7fa8,roughness:.12,metalness:.3,transparent:true,opacity:.88});
+  wm.onBeforeCompile=sh=>{sh.uniforms.uTime=uWind.uTime;sh.fragmentShader='uniform float uTime;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {vec3 wpos=vViewPosition;float a=sin(gl_FragCoord.x*.05+uTime*1.7)+sin(gl_FragCoord.y*.08-uTime*1.3);normal=normalize(normal+vec3(a*.04,0.,a*.03));}`)
+      .replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.rgb+=vec3(.05,.07,.08)*(.5+.5*sin(gl_FragCoord.x*.02+gl_FragCoord.y*.03+uTime));')};
+  const water=new THREE.Mesh(g,wm);water.receiveShadow=true;water.frustumCulled=false;scene.add(water);
+  // bridge
+  const wood=new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.8}),dark=new THREE.MeshStandardMaterial({color:0x5e3d22,roughness:.85}),bg=new THREE.Group();
+  for(let x=BR.x-BR.half;x<BR.x+BR.half;x+=.5){const y=deckY(x+.25),p=new THREE.Mesh(new THREE.BoxGeometry(.46,.08,3.2),(Math.round(x*2)%3)?wood:dark);p.position.set(x+.25,y-.04,BR.z);bg.add(p)}
+  for(const s of [-1,1]){for(let x=BR.x-BR.half;x<=BR.x+BR.half+.01;x+=2){const y=deckY(x),post=new THREE.Mesh(new THREE.BoxGeometry(.12,1,.12),dark);post.position.set(x,y+.45,BR.z+s*1.55);bg.add(post);
+      if(Math.abs(x-BR.x)<BR.half-1){const pile=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,2.8,8),dark);pile.position.set(x,y-1.5,BR.z+s*1.3);bg.add(pile)}}
+    for(let x=BR.x-BR.half;x<BR.x+BR.half;x+=1){const y=(deckY(x)+deckY(x+1))/2,r=new THREE.Mesh(new THREE.BoxGeometry(1.02,.08,.1),wood);r.position.set(x+.5,y+.9,BR.z+s*1.55);r.rotation.z=Math.atan2(deckY(x+1)-deckY(x),1);bg.add(r)}}
+  bg.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});scene.add(bg);
+  // the water blocks walking, except over the bridge
+  for(let z=-HALF;z<=HALF;z+=2){if(Math.abs(z-BR.z)<7)continue;addObstacle(riverX(z),z,5.4)}
+  for(const z of [BR.z-7,BR.z+7])addObstacle(riverX(z),z,5.4);
+  for(let x=BR.x-BR.half+.5;x<=BR.x+BR.half-.5;x+=.5)for(const s of [-1,1]){addObstacle(x,BR.z+s*1.75,.15)}
+}
 // place: returns spots across the world where wantFn(weights) says yes
 function spots(count,clear,want){
   const out=[];for(let t=0;t<count*12&&out.length<count;t++){const x=(rnd()*2-1)*(HALF-10),z=(rnd()*2-1)*(HALF-10);
@@ -462,6 +495,8 @@ function tap(x,y){
   ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
   if(ray.intersectObject(hero,true).length){selected=!selected;if(!selected){target=null;stopDig()}return}
   if(!selected){selected=true;return}
+  if(tractor.driving){const h=groundAt(x,y);if(h){tractor.target={x:h.x,z:h.z};marker.position.set(h.x,height(h.x,h.z)+.06,h.z);markT=0}return}
+  if(tractorHit(ray)){pieAt={x:tractor.g.position.x,z:tractor.g.position.z};openPie(x,y,[{label:'🚜 Сесть в трактор',fn:boardTractor}]);return}
   const fh=ray.intersectObjects(floorMeshes,false)[0];
   if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/kitchenStove|campfire_stones/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
     openPie(x,y,RECIPES.map(r=>({label:`<img class="pi" alt="" src="${foodById(r.id).thumb||''}">${r.n} <small>(${r.need.map(n=>foodById(n).n.toLowerCase()).join(' + ')})</small>`,off:!canCook(r),fn:()=>startCook(fu,r)})));return}
@@ -475,9 +510,9 @@ function tap(x,y){
   const go={label:'🚶 Идти сюда',fn:p=>walkTo(p.x,p.z)};
   if(pl&&pl.prog<1){openPie(x,y,[go,{label:'⛏ Докопать грядку',fn:()=>startDig(pl.c,pl.shape,pl.dir)}]);return}
   if(pl&&pl.prog>=1&&!onFoundation(h.x,h.z)){showPreview(c,pl.shape,pl.dir);
-    if(!pl.crop)openPie(x,y,[go,...FOODS.filter(f=>f.plant!==undefined).map(f=>({label:`<img class="pi" alt="" src="${f.thumb||''}">Посадить: ${f.n.toLowerCase()}`,fn:()=>startPlant(pl,f)}))]);
+    if(!pl.crop)openPie(x,y,[go,...(fieldOf(pl).filter(q=>!q.crop).length>1?[{label:'🌾 Засадить всё поле…',fn:()=>setTimeout(()=>{pieAt={x:h.x,z:h.z};openPie(x,y,FOODS.filter(f=>f.plant!==undefined).map(f=>({label:`<img class="pi" alt="" src="${f.thumb||''}">Всё поле: ${f.n.toLowerCase()}`,fn:()=>plantAll(pl,f)})))},30)}]:[]),...FOODS.filter(f=>f.plant!==undefined).map(f=>({label:`<img class="pi" alt="" src="${f.thumb||''}">Посадить: ${f.n.toLowerCase()}`,fn:()=>startPlant(pl,f)}))]);
     else if(pl.grow<1)openPie(x,y,[go,{label:`🌱 ${pl.crop.n} растёт… ${Math.round(pl.grow*100)}%`,off:true,fn:()=>{}}]);
-    else openPie(x,y,[go,{label:`<img class="pi" alt="" src="${pl.crop.thumb||''}">Собрать урожай: ${pl.crop.n.toLowerCase()}`,fn:()=>startHarvest(pl)}]);
+    else openPie(x,y,[go,{label:`<img class="pi" alt="" src="${pl.crop.thumb||''}">Собрать урожай: ${pl.crop.n.toLowerCase()}`,fn:()=>startHarvest(pl)},...(fieldOf(pl).filter(q=>q.crop&&q.grow>=1).length>1?[{label:'🧺 Собрать всё поле',fn:()=>harvestAll(pl)}]:[])]);
     return}
   const no=!!onFoundation(h.x,h.z,1)||!free(c.cx,c.cz,1.2)||Math.abs(c.cx)>DIGH-4||Math.abs(c.cz)>DIGH-4;
   pieAt.semiDir=semiDirFor(c);if(!onFoundation(h.x,h.z))showPreview(c,'sq');
@@ -617,7 +652,7 @@ const floorMats={};function floorMat(st){return floorMats[st]||(floorMats[st]=ne
 const matStone=new THREE.MeshStandardMaterial({color:0xb9b2a6,roughness:.95}),matCap=new THREE.MeshStandardMaterial({color:0xd9cdb5,roughness:.9}),
   matGhost=new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.45,depthWrite:false}),matBad=new THREE.MeshBasicMaterial({color:0xff6a5a,transparent:true,opacity:.45,depthWrite:false});
 function onFoundation(x,z,pad=0){for(const f of foundations)if(x>f.x0-pad&&x<f.x1+pad&&z>f.z0-pad&&z<f.z1+pad)return f;return null}
-function groundY(x,z){const f=onFoundation(x,z);if(f)return f.top;const st=stairAt(Math.floor(x),Math.floor(z));
+function groundY(x,z){if(onBridge(x,z))return deckY(x);const f=onFoundation(x,z);if(f)return f.top;const st=stairAt(Math.floor(x),Math.floor(z));
   if(st){const t=st.dx>0?x-st.cx:st.dx<0?st.cx+1-x:st.dz>0?z-st.cz:st.cz+1-z;return st.g+(st.f.top-st.g)*Math.min(1,Math.max(0,t))}return height(x,z)}
 const stairs=[],furniture=[];
 function stairAt(cx,cz){for(const s of stairs)if(s.cx===cx&&s.cz===cz)return s;return null}
@@ -976,16 +1011,22 @@ function plantModel(f){
     const cnt=f.low||f.tall?1:3;for(let i=0;i<cnt;i++){const q=fr.clone(true);q.userData.fruit=true;const a=i*2.1;q.position.set(f.low?0:Math.cos(a)*.1,f.low?0:f.tall?hh*.55:hh*.45+i*.05,f.low?0:Math.sin(a)*.1);if(f.tall)q.rotation.z=.4;g.add(q)}}
   return g}
 function bedSpots(pl){const out=[];for(let x=-.75;x<=.76;x+=.5)for(let z=-.75;z<=.76;z+=.5)if(shapeR(pl.shape,pl.dir,x,z)<.85)out.push([pl.c.cx+x,pl.c.cz+z]);return out}
-function walkToBed(pl,then){const c=pl.c,p=hero.position;let dx=p.x-c.cx,dz=p.z-c.cz;const L=Math.hypot(dx,dz)||1;walkTo(c.cx+dx/L*1.4,c.cz+dz/L*1.4);
-  onArrive=()=>{hero.rotation.y=Math.atan2(c.cx-hero.position.x,c.cz-hero.position.z);busyAnim(1.6,then)}}
+function walkToBed(pl,then,sec=1.6){const c=pl.c,p=hero.position;let dx=p.x-c.cx,dz=p.z-c.cz;const L=Math.hypot(dx,dz)||1;walkTo(c.cx+dx/L*1.4,c.cz+dz/L*1.4);
+  onArrive=()=>{hero.rotation.y=Math.atan2(c.cx-hero.position.x,c.cz-hero.position.z);busyAnim(sec,then)}}
 let busyA=null;   // short "doing something" moment with the hands
 function busyAnim(sec,then){busyA={t:sec,then,k:0};const a=acts.Interact;if(a){a.setLoop(THREE.LoopRepeat,Infinity);a.reset().play();if(cur!==a)cur.crossFadeTo(a,.2,false);cur=a}}
 function updateBusy(dt){if(!busyA)return;if(target){busyA=null;return}busyA.t-=dt;if(busyA.t<=0){const f=busyA.then;busyA=null;playAnim('idle');f&&f()}}
-function startPlant(pl,f){walkToBed(pl,()=>{if(pl.crop)return;pl.crop=f;pl.grow=0;pl.plants=bedSpots(pl).map(([x,z])=>{const m=plantModel(f);m.position.set(x,bedTop(x,z),z);m.rotation.y=rnd()*6.283;m.traverse(q=>{if(q.isMesh)q.castShadow=true});scene.add(m);return m});growVis(pl)})}
+function fieldOf(pl){const out=[pl],seen=new Set([pl]);for(let i=0;i<out.length&&out.length<120;i++){const a=out[i];for(const q of plots.values())if(!seen.has(q)&&q.prog>=1&&Math.abs(q.c.cx-a.c.cx)<=2.1&&Math.abs(q.c.cz-a.c.cz)<=2.1){seen.add(q);out.push(q)}}return out}
+function chain(list,ok,act){const pl=list.shift();if(!pl)return;if(!ok(pl)){chain(list,ok,act);return}walkToBed(pl,()=>{act(pl);chain(list,ok,act)},.7)}
+function plantAll(pl,f){chain(fieldOf(pl),q=>!q.crop,q=>plantOn(q,f))}
+function harvestAll(pl){chain(fieldOf(pl),q=>q.crop&&q.grow>=1,harvestOn)}
+function startPlant(pl,f){walkToBed(pl,()=>plantOn(pl,f))}
+function plantOn(pl,f){{if(pl.crop)return;pl.crop=f;pl.grow=0;pl.plants=bedSpots(pl).map(([x,z])=>{const m=plantModel(f);m.position.set(x,bedTop(x,z),z);m.rotation.y=rnd()*6.283;m.traverse(q=>{if(q.isMesh)q.castShadow=true});scene.add(m);return m});growVis(pl)}}
 function bedTop(x,z){return height(x,z)+bedField(x,z)*.1+.02}
 function growVis(pl){const g=pl.grow,s=.15+.85*Math.min(1,g/.8);for(const m of pl.plants){m.scale.setScalar(s*(m.userData.k||1));m.traverse(q=>{if(q.userData.fruit)q.visible=g>.6})}}
-function startHarvest(pl){walkToBed(pl,()=>{if(!pl.crop||pl.grow<1)return;const n=pl.plants.length;for(const m of pl.plants)scene.remove(m);
-  bag[pl.crop.id]=(bag[pl.crop.id]||0)+n;toast(`+${n} ${pl.crop.n.toLowerCase()}`);pl.crop=null;pl.plants=[];renderInv()})}
+function startHarvest(pl){walkToBed(pl,()=>harvestOn(pl))}
+function harvestOn(pl){{if(!pl.crop||pl.grow<1)return;const n=pl.plants.length;for(const m of pl.plants)scene.remove(m);
+  bag[pl.crop.id]=(bag[pl.crop.id]||0)+n;toast(`+${n} ${pl.crop.n.toLowerCase()}`);pl.crop=null;pl.plants=[];renderInv()}}
 function startCook(fu,r){const fx=Math.sin(fu.rot),fz=Math.cos(fu.rot);walkTo(fu.x+fx*1.1,fu.z+fz*1.1);
   onArrive=()=>{hero.rotation.y=Math.atan2(fu.x-hero.position.x,fu.z-hero.position.z);busyAnim(3,()=>{if(!canCook(r))return;r.need.forEach(n=>bag[n]--);bag[r.id]=(bag[r.id]||0)+1;toast('Готово: '+r.n.toLowerCase()+'!');renderInv()})}}
 function eat(id){if(!(bag[id]>0)||busyA)return;target=null;busyAnim(1.5,()=>{if(!(bag[id]>0))return;bag[id]--;hunger=Math.min(100,hunger+foodById(id).v);renderInv()})}
@@ -1028,7 +1069,7 @@ function updateAnimals(dt){
   }
 }
 makeThumbs();
-spawnAnimals(aCow,4,1.5,1,false);spawnAnimals(aHorse,3,1.9,1.3,false);spawnAnimals(aFox,3,.6,1.5,true);
+spawnAnimals(aCow,8,1.5,1,false);spawnAnimals(aHorse,6,1.9,1.3,false);spawnAnimals(aFox,6,.6,1.5,true);
 
 // ================= network: friends in the same world =================
 let worldDirty=false,room=null,db=null,lastWorld='',netT=0,wT=0,writing=false;const others=new Map(),myTab=Math.random().toString(36).slice(2);
@@ -1042,14 +1083,15 @@ function net(dt){
   for(const a of others.values()){const g=a.g,k=Math.min(1,dt*8);g.position.x+=(a.x-g.position.x)*k;g.position.z+=(a.z-g.position.z)*k;g.position.y=groundY(g.position.x,g.position.z);
     let d=a.ry-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;if(a.mx)a.mx.update(dt)}
   netT+=dt;if(room&&netT>.12){netT=0;
-    room.presence({x:+hero.position.x.toFixed(2),z:+hero.position.z.toFixed(2),ry:+hero.rotation.y.toFixed(2),an:cur&&cur.getClip?cur.getClip().name:'Idle',o:curWho}).catch(()=>{})}
+    room.presence({x:+hero.position.x.toFixed(2),z:+hero.position.z.toFixed(2),ry:+hero.rotation.y.toFixed(2),an:cur&&cur.getClip?cur.getClip().name:'Idle',o:curWho,tr:tractor.driving?[+tractor.g.position.x.toFixed(2),+tractor.g.position.z.toFixed(2),+tractor.g.rotation.y.toFixed(2)]:null}).catch(()=>{})}
   wT+=dt;if(db&&worldDirty&&!writing&&wT>.8){wT=0;worldDirty=false;const j=JSON.stringify(getState());if(j!==lastWorld){lastWorld=j;writing=true;
     db.doc('world/main').set({s:j,from:myTab,t:Date.now()}).catch(()=>{}).finally(()=>writing=false)}}
 }
 function updPeers(){const ps=room.peers().filter(p=>!p.sameTab&&p.kind==='viewer');const live=new Set();
   for(const p of ps){const pr=p.presence||{};if(typeof pr.x!=='number')continue;live.add(p.peer);const a=avatarFor(p.peer,typeof pr.o==='string'?pr.o:'hoodie');
-    if(!a.seen){a.seen=1;a.g.position.set(pr.x,groundY(pr.x,+pr.z||0),+pr.z||0)}a.x=pr.x;a.z=+pr.z||0;a.ry=+pr.ry||0;remotePlay(a,typeof pr.an==='string'?pr.an:'Idle')}
-  for(const [k,a] of others)if(!live.has(k)){scene.remove(a.g);others.delete(k)}
+    if(!a.seen){a.seen=1;a.g.position.set(pr.x,groundY(pr.x,+pr.z||0),+pr.z||0)}a.x=pr.x;a.z=+pr.z||0;a.ry=+pr.ry||0;remotePlay(a,typeof pr.an==='string'?pr.an:'Idle');
+    if(Array.isArray(pr.tr)&&pr.tr.length===3&&pr.tr.every(v=>typeof v==='number')){if(!a.tr){a.tr=tractor.proto.clone(true);scene.add(a.tr)}a.tr.visible=true;a.tr.position.set(pr.tr[0],height(pr.tr[0],pr.tr[1]),pr.tr[1]);a.tr.rotation.set(0,pr.tr[2],0)}else if(a.tr)a.tr.visible=false}
+  for(const [k,a] of others)if(!live.has(k)){scene.remove(a.g);if(a.tr)scene.remove(a.tr);others.delete(k)}
   const n=live.size,el=document.getElementById('friends');el.textContent=n?`👥 Друзей в игре: ${n}`:'';el.style.display=n?'block':'none'}
 (async()=>{try{
   const cl=window.claude;if(!cl||!cl.use)return;
@@ -1129,12 +1171,82 @@ function updateClouds(dt,d){clouds.position.set(camera.position.x,0,camera.posit
 // ---- the bag, coins and hunger are kept on this device between visits
 try{const sv=JSON.parse(localStorage.getItem('gorodok_bag')||'null');if(sv){Object.assign(bag,sv.bag||{});coins=+sv.coins||coins;hunger=+sv.hunger||hunger;renderInv()}}catch(e){}
 setInterval(()=>{try{localStorage.setItem('gorodok_bag',JSON.stringify({bag,coins,hunger}))}catch(e){}},4000);
+// ---- forest of nature-kit trees
+for(const [n,c] of [['tree_oak',240],['tree_pineRoundA',260],['tree_fat',150],['tree_default',200],['plant_bushLarge',200]]){const w=kitObj(n,1);if(w)scatter(w,spots(c*D,2,q=>q.forest*.9+q.grass*.035),n==='plant_bushLarge'?2:3,n==='plant_bushLarge'?3:5.2,n==='plant_bushLarge'?.4:.5,false)}
+// ================= small animals: sheep in meadows, rabbits near the forest, ducks on the river =================
+const critters=[];
+{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}),S=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const q=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.castShadow=true;return q},
+  Bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;return q};
+  const wool=M(0xf1ede4),skin=M(0x3a302a),brown=M(0x9a7458),white=M(0xf5f2ea),duckB=M(0x7a5a3a),green=M(0x2f6b3e),orange=M(0xf0a020);
+  const sheep=new THREE.Group();sheep.add(S(.42,wool,0,.75,0,1,.85,1.35),S(.2,skin,0,.9,.55,.9,1,1.1));for(const x of [-.2,.2])for(const z of [-.3,.3])sheep.add(Bx(.08,.45,.08,skin,x,.25,z));
+  sheep.add(Bx(.14,.05,.08,skin,.18,.98,.5),Bx(.14,.05,.08,skin,-.18,.98,.5));const sh=sheep.children[1];sh.name='head';
+  const rabbit=new THREE.Group();rabbit.add(S(.13,brown,0,.15,0,1,.9,1.3),S(.09,brown,0,.27,.13),Bx(.04,.18,.02,brown,.04,.42,.11),Bx(.04,.18,.02,brown,-.04,.42,.11),S(.05,white,0,.18,-.17));rabbit.children[1].name='head';
+  const duck=new THREE.Group();duck.add(S(.16,duckB,0,.1,0,1,.75,1.4),S(.09,green,0,.28,.16),Bx(.05,.03,.1,orange,0,.27,.27));duck.children[1].name='head';
+  const put=(proto,kind,n,where)=>{for(let i=0;i<n;i++){let x,z,t=0;do{({x,z}=where());t++}while(t<40&&!(kind==='duck'||free(x,z,1)));const g=proto.clone(true);g.position.set(x,kind==='duck'?baseH(riverX(z),z)-1.05:height(x,z),z);g.rotation.y=rnd()*6.283;scene.add(g);
+    critters.push({g,kind,tx:x,tz:z,t:rnd()*4,hop:0,home:{x,z}})}};
+  const ring=(r0,r1,want)=>()=>{let x,z,t=0;do{const a=rnd()*6.283,r=r0+rnd()*(r1-r0);x=Math.cos(a)*r;z=Math.sin(a)*r;t++}while(t<30&&!want(weights(x,z)));return {x,z}};
+  for(let f=0;f<4;f++){const c=ring(18,70,w=>w.grass>.8)();put(sheep,'sheep',4,()=>({x:c.x+(rnd()-.5)*8,z:c.z+(rnd()-.5)*8}))}
+  put(rabbit,'rabbit',mobile?10:18,ring(20,110,w=>w.forest>.3||w.grass>.6));
+  put(duck,'duck',8,()=>{const z=BR.z-40+rnd()*80;return {x:riverX(z)+(rnd()-.5)*4,z}});}
+function updateCritters(dt){const now=performance.now()/1000;
+  for(const c of critters){const g=c.g,p=g.position;if(Math.abs(p.x-cam.x)>120||Math.abs(p.z-cam.z)>120)continue;c.t-=dt;
+    const hx=p.x-hero.position.x,hz=p.z-hero.position.z,hd=Math.hypot(hx,hz);
+    if(c.kind==='rabbit'&&hd<4&&c.t>-.5){c.tx=p.x+hx/hd*10;c.tz=p.z+hz/hd*10;c.t=-1;c.fast=2.6}
+    if(c.t<=0&&c.t>-1){c.t=2+rnd()*5;c.fast=1;const r=c.kind==='sheep'?4:c.kind==='duck'?1.5:6;
+      if(c.kind==='duck'){const z=Math.min(BR.z+45,Math.max(BR.z-45,p.z+(rnd()-.5)*12));c.tz=z;c.tx=riverX(z)+(rnd()-.5)*5}else{c.tx=c.home.x+(rnd()-.5)*2*r;c.tz=c.home.z+(rnd()-.5)*2*r}}
+    if(c.t<=-1&&Math.hypot(c.tx-p.x,c.tz-p.z)<.3)c.t=1;
+    const dx=c.tx-p.x,dz=c.tz-p.z,d=Math.hypot(dx,dz),sp=(c.kind==='sheep'?.6:c.kind==='duck'?.5:1.8)*c.fast*dt,head=g.getObjectByName('head');
+    if(d>.15){const nx=p.x+dx/d*Math.min(sp,d),nz=p.z+dz/d*Math.min(sp,d);
+      if(c.kind==='duck'||free(nx,nz,.4)){p.x=nx;p.z=nz}else{c.tx=p.x;c.tz=p.z}
+      let da=Math.atan2(dx,dz)-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=da*Math.min(1,dt*5)}
+    if(c.kind==='duck')p.y=baseH(riverX(p.z),p.z)-1.05+Math.sin(now*2+c.home.z)*.02;
+    else if(c.kind==='rabbit')p.y=height(p.x,p.z)+(d>.15?Math.abs(Math.sin(now*9+c.home.x))*.18:0);
+    else{p.y=height(p.x,p.z);if(head)head.position.y=d>.15?.9:.62+Math.sin(now*3+c.home.x)*.03}}}
+// ================= the tractor: ride it, plough fields =================
+const tractor=(()=>{const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,...o}),Bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);return q};
+  const red=M(0xc8372d),dark=M(0x2b2b2b,{roughness:.9}),grey=M(0x9aa0a3,{metalness:.5,roughness:.4}),glass=M(0x9fc6d6,{transparent:true,opacity:.35,roughness:.1}),yel=M(0xf2c230);
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  body.add(Bx(1.1,.55,1.6,red,0,.95,.55),Bx(1.0,.35,1.0,red,0,1.4,.75),Bx(1.2,.25,1.2,red,0,.8,-.6),Bx(.9,.06,.2,grey,0,1.2,1.38));
+  for(const s of [-1,1]){body.add(Bx(.06,1.2,.06,dark,s*.55,1.75,-1.05),Bx(.06,1.2,.06,dark,s*.55,1.75,-.05));const f=Bx(.04,.9,.9,glass,s*.57,1.85,-.55);body.add(f)}
+  body.add(Bx(1.25,.08,1.2,red,0,2.38,-.55),Bx(.5,.1,.45,dark,0,1.05,-.6),Bx(.5,.45,.08,dark,0,1.3,-.82));
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,6,16),dark);sw.position.set(0,1.45,-.15);sw.rotation.x=-1;body.add(sw);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.8,8),grey);pipe.position.set(.35,1.85,.9);body.add(pipe);
+  const wheels=[];const wh=(r,w,x,z)=>{const t=new THREE.Group(),tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,18),dark),hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,w+.02,12),yel);tire.rotation.z=hub.rotation.z=Math.PI/2;t.add(tire,hub);t.position.set(x,r,z);t.userData.r=r;g.add(t);wheels.push(t)};
+  wh(.62,.42,.78,-.55);wh(.62,.42,-.78,-.55);wh(.36,.24,.62,1.05);wh(.36,.24,-.62,1.05);
+  const plough=new THREE.Group();plough.add(Bx(1.8,.12,.12,grey,0,.45,0));for(let i=-2;i<=2;i++){const t=Bx(.08,.4,.25,grey,i*.4,.25,-.05);t.rotation.x=.4;plough.add(t)}plough.add(Bx(.12,.12,.6,grey,0,.5,.3));plough.position.set(0,0,-1.7);g.add(plough);
+  g.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});
+  const x=6,z=-6;g.position.set(x,height(x,z),z);g.rotation.y=Math.PI*.5;scene.add(g);
+  return {g,body,wheels,plough,driving:false,plow:false,target:null,speed:0,proto:g};})();
+const driveUI=document.getElementById('drive');
+function tractorHit(ray){return ray.intersectObject(tractor.g,true).length>0}
+function boardTractor(){const g=tractor.g;walkTo(g.position.x+Math.cos(g.rotation.y)*1.8,g.position.z-Math.sin(g.rotation.y)*1.8);
+  onArrive=()=>{setBuild(false);document.body.classList.add('driving');tractor.driving=true;tractor.target=null;selected=true;driveUI.style.display='flex';cam.follow=true;meBtn.setAttribute('aria-pressed',true);cam.dist=Math.max(cam.dist,18);toast('Нажимай на землю — трактор поедет туда')}}
+function leaveTractor(){tractor.driving=false;tractor.target=null;tractor.speed=0;driveUI.style.display='none';const g=tractor.g,x=g.position.x+Math.cos(g.rotation.y)*1.8,z=g.position.z-Math.sin(g.rotation.y)*1.8;hero.position.set(x,groundY(x,z),z);playAnim('idle')}
+function setPlow(on){tractor.plow=on;document.getElementById('dplow').setAttribute('aria-pressed',on);document.getElementById('dplow').lastChild.textContent=on?'Плуг опущен':'Плуг поднят'}
+document.getElementById('dplow').onclick=()=>setPlow(!tractor.plow);document.getElementById('dexit').onclick=()=>{leaveTractor();document.body.classList.remove('driving')};
+function updateTractor(dt){const T=tractor,g=T.g,p=g.position;
+  T.plough.position.y+=((T.plow?-.12:.25)-T.plough.position.y)*Math.min(1,dt*4);
+  let want=0;
+  if(T.driving&&T.target){const dx=T.target.x-p.x,dz=T.target.z-p.z,d=Math.hypot(dx,dz);
+    if(d<1){T.target=null}else{let da=Math.atan2(dx,dz)-g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));g.rotation.y+=Math.sign(da)*Math.min(Math.abs(da),dt*1.4*Math.min(1,T.speed/1.5+.35));
+      want=Math.abs(da)>1.2?1.2:Math.min(T.plow?3.2:6,d*.9)}}
+  T.speed+=(want-T.speed)*Math.min(1,dt*(want>T.speed?1.2:3));
+  if(T.speed>.02){const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),nx=p.x+fx*T.speed*dt,nz=p.z+fz*T.speed*dt;
+    if(free(nx+fx*1.4,nz+fz*1.4,.9)&&!onFoundation(nx,nz,1.2)&&Math.abs(nx)<HALF-6&&Math.abs(nz)<HALF-6){p.x=nx;p.z=nz}else{T.speed=0;T.target=null}
+    for(const w of T.wheels)w.rotation.x+=T.speed*dt/w.userData.r;
+    if(T.plow){const bx=p.x-fx*1.7,bz=p.z-fz*1.7,c=cellOf(bx,bz),k=c.cx+','+c.cz;
+      if(!plots.has(k)&&Math.abs(c.cx)<DIGH-4&&Math.abs(c.cz)<DIGH-4&&!onFoundation(c.cx,c.cz,1)&&nearObstacles(c.cx,c.cz).every(o=>Math.hypot(o.x-c.cx,o.z-c.cz)>o.r+1.1)){const pl=makePlot(c,'sq',[1,0]);pl.prog=1;reshapeAround(c);paintDig(c);clods.burst&&clods.burst(bx,height(bx,bz),bz)}}}
+  // follow the ground: average of front and back
+  const fx=Math.sin(g.rotation.y),fz=Math.cos(g.rotation.y),hf=groundY(p.x+fx,p.z+fz),hb=groundY(p.x-fx,p.z-fz);p.y=(hf+hb)/2;T.body.rotation.x=0;g.rotation.order='YXZ';g.rotation.x=-Math.atan2(hf-hb,2);
+  T.body.position.y=T.speed>.1?Math.sin(performance.now()/40)*.015:0;
+  if(T.driving){target=null;onArrive=null;const s=new THREE.Vector3(0,1.15,-.6);g.localToWorld(s);hero.position.set(s.x,s.y-.92,s.z);hero.rotation.y=g.rotation.y;if(cur!==acts.idle)playAnim('idle')}}
+
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.1);uWind.uTime.value+=dt;
   moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);updateBusy(dt);updateGarden(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
-  dayNight(dt);updateFarm(dt);updateClouds(dt,1-Math.min(1,Math.max(0,(1-sun.intensity/2.4))));
+  dayNight(dt);updateTractor(dt);updateCritters(dt);updateFarm(dt);updateClouds(dt,1-Math.min(1,Math.max(0,(1-sun.intensity/2.4))));
   if(cam.follow)cam.goal={x:hero.position.x,z:hero.position.z};net(dt);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
@@ -1144,7 +1256,7 @@ renderer.setAnimationLoop(()=>{
 document.getElementById('load').style.opacity=0;setTimeout(()=>document.getElementById('load').remove(),700);
 // later actions (sit, garden, open door...) call doAction('Interact') etc.
 const doAction=name=>{const m=MOVES.find(x=>x[0]===name);if(m)doMove(m)};
-window.__dbg={bag,plots,startPlant,FOODS,addFurniture,makeStairs,placeStairs,stairs,furniture,renderInv,camera,undo,findPath,walkTo,makeFoundation,addRoom,addWallLine,placeOpening,setBuild,showCat,edges,openings,foundations,digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
+window.__dbg={updateTractor,tractor,setPlow,bag,plots,startPlant,FOODS,addFurniture,makeStairs,placeStairs,stairs,furniture,renderInv,camera,undo,findPath,walkTo,makeFoundation,addRoom,addWallLine,placeOpening,setBuild,showCat,edges,openings,foundations,digNow:(c,sh,d)=>{const pl=makePlot(c,sh,d);pl.prog=1;reshapeAround(c);paintDig(c)},startDig,choose,plots,herd,hero,cam,tap,get acts(){return acts},weights,doAction,MOVES};
 </script>
 </body>
 </html>
