@@ -69,12 +69,14 @@ body.building #inv{display:none}
 #bside span{font-size:11px}
 #bside button[aria-pressed=true]{background:#ffd89a}
 #bside button:disabled{opacity:.4}
+#btip{transition:opacity .6s}#btip.gone{opacity:0}
+#bpanel.mini #bitems,#bpanel.mini #bcats,#bpanel.mini #bundo,#bpanel.mini #brot,#bpanel.mini #wlow,#bpanel.mini #btip{display:none}#bpanel.mini #bbody{width:auto;margin-left:auto}#bpanel.mini #bside{grid-template-columns:repeat(2,60px)}
 #bdone{background:#4caf50!important;color:#fff!important}
 #bpanel button:focus-visible{outline:3px solid #2e7d32}
 #btip{pointer-events:none;text-align:center;font-size:13px;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 10px;max-width:560px}
 body.building #hint,body.building #me,body.building #wear{display:none}
-@media (max-height:500px){.tile{width:78px}.tile img{width:62px;height:62px}#bcats button{padding:3px 2px}#btip{font-size:12px;padding:2px 8px}}
-@media (max-width:640px){#bcats{grid-template-columns:repeat(2,54px)}#bside{grid-template-columns:repeat(1,56px)}.tile{width:72px}.tile img{width:62px;height:62px}}
+@media (max-height:500px){#bpanel{gap:3px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#bbody{padding:4px;gap:5px;border-radius:14px}#bcats{grid-template-columns:repeat(4,38px);gap:3px}#bcats button{padding:5px 0;border-radius:9px}#bcats span{display:none}#bcats svg{width:24px;height:24px}.tile{width:62px;padding:2px 2px 3px;font-size:9.5px;gap:1px;border-radius:9px}.tile img{width:56px;height:46px;object-fit:cover}#bside{grid-template-columns:repeat(3,44px);gap:3px}#bside button{width:44px;min-height:40px;padding:2px;font-size:15px;border-radius:9px}#bside span{font-size:8.5px}#btip{font-size:11px;padding:2px 8px}}
+@media (max-width:640px) and (min-height:501px){#bcats{grid-template-columns:repeat(2,54px)}#bside{grid-template-columns:repeat(1,56px)}.tile{width:72px}.tile img{width:62px;height:62px}}
 #wear{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:56px;height:56px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center}
 #wear:focus-visible{outline:3px solid #2e7d32}
 </style>
@@ -84,7 +86,7 @@ body.building #hint,body.building #me,body.building #wear{display:none}
 <div id="load">Загружаю мир… (около 18 МБ)</div>
 <div id="hint">Нажми на землю и выбери: идти или копать грядку. Нажми на него — снять выбор. Тяни — двигать камеру, двумя пальцами — приблизить и повернуть.</div>
 <button id="build" type="button" aria-label="Строить" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#b5651d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/></svg></button>
-<div id="bpanel" role="toolbar" aria-label="Строительство"><div id="btip"></div><div id="bbody"><nav id="bcats" aria-label="Разделы"></nav><div id="bitems"></div><div id="bside"><button type="button" id="bundo" disabled title="Отменить">↶<span>Отменить</span></button><button type="button" id="brot" title="Повернуть">⟳<span>Повернуть</span></button><button type="button" id="wlow" aria-pressed="false" title="Стены ниже">▤<span>Стены ниже</span></button><button type="button" id="bdone">✓<span>Готово</span></button></div></div></div>
+<div id="bpanel" role="toolbar" aria-label="Строительство"><div id="btip"></div><div id="bbody"><nav id="bcats" aria-label="Разделы"></nav><div id="bitems"></div><div id="bside"><button type="button" id="bundo" disabled title="Отменить">↶<span>Отменить</span></button><button type="button" id="brot" title="Повернуть">⟳<span>Повернуть</span></button><button type="button" id="wlow" aria-pressed="false" title="Стены ниже">▤<span>Стены ниже</span></button><button type="button" id="bmin" aria-pressed="false" title="Спрятать">▾<span>Спрятать</span></button><button type="button" id="bdone">✓<span>Готово</span></button></div></div></div>
 <button id="wear" type="button" aria-label="Выбрать персонажа" aria-expanded="false"><img alt=""></button>
 <div id="who" role="menu" aria-label="Персонажи"></div>
 <div id="pie" role="menu"></div>
@@ -93,6 +95,7 @@ body.building #hint,body.building #me,body.building #wear{display:none}
 <div id="turn"><div>📱↻<p>Поверни телефон боком — так всё меню стройки поместится.</p><button type="button" id="turnOk">Продолжить так</button></div></div>
 <div id="friends" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:14px;padding:5px 12px;font:14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:5"></div>
 <button id="fs" type="button" aria-label="Во весь экран" style="display:none;position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.9);font-size:22px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.15)">⛶</button>
+<div id="clock" style="position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 54px);background:rgba(255,255,255,.9);border-radius:12px;padding:6px 10px;font:600 14px system-ui;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.15)"></div><div id="sleep" style="position:fixed;inset:0;background:#0b1020;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:20;display:grid;place-items:center;color:#fff;font:600 28px system-ui">😴 Z-z-z…</div>
 <button id="me" aria-pressed="false" type="button" aria-label="Показать персонажа"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/></svg></button>
 <script type="module">
 import * as THREE from 'three';
@@ -101,7 +104,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 // published page: files are stored as assets; local copy: models/ folder
 const BLOB={tree_leaf:'ef6c4f9b243a8e9752114a7e46a62c83',tree_fir:'ba4ee8b8c7c0cf7c4a5314e198f5efff',rock_a:'3889143af59390490d8daa2f03c7db9d',rock_b:'4d1aed3b732b92a522a35ee41952413d',t_grass:'38f171224b62af579ea0f9834623c9fd',t_forest:'a504dc9a27a0c144599ed149fb943215',t_path:'a8d8a7da17b9b1af0d8ef8ceeb4cd5a9',t_rock:'3cac42b210a522d2aadf36699312e04a',
-  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',k_wallDoorway:'80335fa25934f8b25f906a3ab1f41619',k_doorway:'73a430ea349846576e35a2722964caa7',k_doorwayFront:'d127d940723e67556c162065dfd41b07',k_wallWindow:'86c5d226c1c9fde0ee67c63e1828689f',k_wallWindowSlide:'61855d129cfbe32a9c0ecb09b105af91',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc',kit:'7977813e01e6fd9ef6214e388566e30a'};
+  shrub_a:'e317af11f16a6fcdd9d13518515b6541',shrub_b:'86b145972ecb93e7f73e4562a37e74db',shrub_c:'37e64a17cb5b42fa7c186467e9b4b711',xbot:'23305d24d76b7b56c162c8b936a41e86',hero:'d00741b38863f6d4445847d4d592d9a8',hoodie:'6a4fc3c92ee75b652ccdf1712d33124b',fox:'1d8ce17448430bbf2975d45a97ffe5ea',k_wallDoorway:'80335fa25934f8b25f906a3ab1f41619',k_doorway:'73a430ea349846576e35a2722964caa7',k_doorwayFront:'d127d940723e67556c162065dfd41b07',k_wallWindow:'86c5d226c1c9fde0ee67c63e1828689f',k_wallWindowSlide:'61855d129cfbe32a9c0ecb09b105af91',grass_clump:'e25381ad6a9071f094bbc6803f98335b',horse:'8a1233e535283ade4c16e745edc25e89',cow:'e0d1e1fcafe2cb300a3b079cb08d219c',th_hoodie:'838d064db51ee70f60fd473de69e43ea',th_worker:'8bbc542736e8d7bbfb311a3976606209',th_casual2:'7d72d138acad9394fef06589d1ec6de7',th_beach:'ce51db4a4da5dd1d0d27bf45f0be2440',th_farmer:'d86ed1f35d0a69e7c67e1753863a8b0f',th_adventurer:'f767adee51690df32aa961ca0f7d1363',th_king:'3ee316a79ea9ef1a8078bf6c035f12c6',king:'19ce05ae81042a8dbcf8f2e1458a066b',adventurer:'9a06ba4bd63f207ef263befc1d5c2507',farmer:'0b93dbfe616c2100dd6fcdb425ee1727',worker:'2a777c30bf07d0185f9dc5e87863bd94',casual2:'24dcfbdb9160a7cf4606451b26d2796b',beach:'06f3fe6f888a96bc813621fe66c174dc',kit:'7977813e01e6fd9ef6214e388566e30a',yard:'b729f1d246de85cf7b2799344d6cdcc3'};
 const LOCAL=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
 const murl=(n,ext='glb')=>LOCAL?'models/'+n+'.'+ext:'/_blob/'+BLOB[n];
 
@@ -171,7 +174,7 @@ let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   var sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(sky);
 }
-scene.add(new THREE.HemisphereLight(0xcfe9ff,0x5d7a3a,1.1));
+const hemi=new THREE.HemisphereLight(0xcfe9ff,0x5d7a3a,1.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,2.4);
 sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
 Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:160});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
@@ -328,9 +331,9 @@ function variants(src,targetH){
 // ================= load models =================
 const loader=new GLTFLoader();
 const load=u=>new Promise((ok,no)=>loader.load(u,ok,undefined,no));
-const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump,k1,k2,k3,k4,k5,kitAll]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump','k_wallDoorway','k_doorway','k_doorwayFront','k_wallWindow','k_wallWindowSlide','kit'].map(n=>load(murl(n))));
+const [tA,tB,rA,rB,sA,sB,sC,bot,aFox,aHorse,aCow,gClump,k1,k2,k3,k4,k5,kitAll,yardAll]=await Promise.all(['tree_leaf','tree_fir','rock_a','rock_b','shrub_a','shrub_b','shrub_c','hoodie','fox','horse','cow','grass_clump','k_wallDoorway','k_doorway','k_doorwayFront','k_wallWindow','k_wallWindowSlide','kit','yard'].map(n=>load(murl(n))));
 addClumps(gClump);
-for(const sc of kitAll.scenes)PACK[sc.name.replace(/^[a-z]_/,'')]=sc;
+for(const sc of [...kitAll.scenes,...yardAll.scenes])PACK[sc.name.replace(/^[a-z]_/,'')]=sc;
 Object.assign(KIT,{k_wallDoorway:k1,k_doorway:k2,k_doorwayFront:k3,k_wallWindow:k4,k_wallWindowSlide:k5});
 const D=mobile?.6:1;   // fewer objects on phones
 scatter(prep(tA,9),spots(500*D,4,w=>w.forest*.8+w.grass*.12),.75,1.3,.6);
@@ -459,8 +462,10 @@ function tap(x,y){
   if(ray.intersectObject(hero,true).length){selected=!selected;if(!selected){target=null;stopDig()}return}
   if(!selected){selected=true;return}
   const fh=ray.intersectObjects(floorMeshes,false)[0];
-  if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&fh.object.userData.ref.fu.name==='kitchenStove'){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
+  if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/kitchenStove|campfire_stones/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
     openPie(x,y,RECIPES.map(r=>({label:`<img class="pi" alt="" src="${foodById(r.id).thumb||''}">${r.n} <small>(${r.need.map(n=>foodById(n).n.toLowerCase()).join(' + ')})</small>`,off:!canCook(r),fn:()=>startCook(fu,r)})));return}
+  if(fh&&fh.object.userData.ref&&fh.object.userData.ref.kind==='furn'&&/^bed|tent_/.test(fh.object.userData.ref.fu.name)){const fu=fh.object.userData.ref.fu;pieAt={x:fu.x,z:fu.z};
+    openPie(x,y,[{label:'😴 Лечь спать до утра',fn:()=>startSleep(fu)},{label:'🚶 Идти сюда',fn:()=>walkTo(fu.x+1.3,fu.z)}]);return}
   const h=groundAt(x,y);if(!h)return;
   pieAt={x:h.x,z:h.z,cell:cellOf(h.x,h.z)};const pl=plots.get(pieAt.cell.cx+','+pieAt.cell.cz),c=pieAt.cell;
   const go={label:'🚶 Идти сюда',fn:p=>walkTo(p.x,p.z)};
@@ -751,12 +756,14 @@ const FURN=[['bedDouble','Кровать двойная'],['bedSingle','Кров
   ['kitchenStove','Плита (готовить)'],['kitchenFridge','Холодильник'],['kitchenFridgeLarge','Большой холодильник'],['kitchenSink','Мойка'],['kitchenCabinet','Кухонная тумба'],['kitchenBar','Барная стойка'],
   ['toilet','Унитаз'],['bathtub','Ванна'],['bathroomSink','Раковина'],['rugRectangle','Ковёр'],['rugRound','Круглый ковёр'],['lampRoundFloor','Торшер'],['lampSquareFloor','Лампа'],
   ['pottedPlant','Цветок в горшке'],['plantSmall1','Растение'],['coatRackStanding','Вешалка']];
-function kitObj(name,scale=2){const src=PACK[name];if(!src)return null;const o=src.clone(true);o.scale.setScalar(scale);o.updateMatrixWorld(true);
+const YARD=[['fence_simple','Забор'],['fence_planks','Забор из досок'],['fence_gate','Калитка'],['tree_default','Дерево'],['tree_oak','Дуб'],['tree_fat','Пышное дерево'],['tree_pineRoundA','Ёлка'],['tree_palm','Пальма'],['plant_bush','Куст'],['plant_bushLarge','Большой куст'],['flower_redA','Красные цветы'],['flower_yellowA','Жёлтые цветы'],['flower_purpleA','Сиреневые цветы'],['grass_large','Высокая трава'],['mushroom_red','Мухомор'],['pot_large','Большой горшок'],['pot_small','Горшок'],['campfire_stones','Костёр (готовить)'],['campfire_logs','Дрова'],['log','Бревно (сесть)'],['log_stack','Поленница'],['stump_round','Пенёк'],['tent_detailedOpen','Палатка (спать)'],['tent_smallOpen','Маленькая палатка'],['rock_largeA','Камень'],['path_stone','Каменная дорожка'],['bridge_wood','Мостик'],['lily_large','Кувшинка'],['sign','Табличка'],['statue_obelisk','Обелиск'],['cactus_short','Кактус'],['crops_cornStageD','Кукуруза'],['crops_wheatStageB','Пшеница']];
+const YSC={tree_default:3.5,tree_oak:3.5,tree_fat:3.5,tree_pineRoundA:3.5,tree_palm:3.5,tent_detailedOpen:2.5,tent_smallOpen:2.5,plant_bushLarge:2.5,statue_obelisk:2.5,flower_redA:3.5,flower_yellowA:3.5,flower_purpleA:3.5,mushroom_red:3,campfire_stones:2.5};
+function kitObj(name,scale=YSC[name]||2){const src=PACK[name];if(!src)return null;const o=src.clone(true);o.scale.setScalar(scale);o.updateMatrixWorld(true);
   const b=new THREE.Box3().setFromObject(o),w=new THREE.Group();o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);w.add(o);w.userData.size=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];return w}
 let lastFurn=null;
 function addFurniture(name,x,y,z,rot){const g=kitObj(name);if(!g)return null;g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);
   const fu={name,x,y,z,rot,group:g,id:nextId++};g.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;m.userData.ref={kind:'furn',fu};floorMeshes.push(m)}});furniture.push(fu);furnObstacles(fu);lastFurn=fu;return fu}
-function furnObstacles(fu){for(const [k,a] of grid)grid.set(k,a.filter(o=>o.furn!==fu.id));const [w,,d]=fu.group.userData.size;if(/rug/.test(fu.name))return;
+function furnObstacles(fu){for(const [k,a] of grid)grid.set(k,a.filter(o=>o.furn!==fu.id));const [w,,d]=fu.group.userData.size;if(/rug|path_stone|lily|flower|grass_large|mushroom/.test(fu.name))return;
   const c=Math.cos(fu.rot),s=Math.sin(fu.rot);for(let u=-w/2+.2;u<=w/2-.19;u+=.4)for(let v=-d/2+.2;v<=d/2-.19;v+=.4){const x=fu.x+u*c+v*s,z=fu.z-u*s+v*c;addObstacle(x,z,0);const a=grid.get(gkey(x,z));a[a.length-1]={x,z,r:.22,furn:fu.id}}}
 function removeFurniture(fu){scene.remove(fu.group);fu.group.traverse(m=>{const i=floorMeshes.indexOf(m);if(i>=0)floorMeshes.splice(i,1)});furniture.splice(furniture.indexOf(fu),1);for(const [k,a] of grid)grid.set(k,a.filter(o=>o.furn!==fu.id));if(lastFurn===fu)lastFurn=null}
 function rotateFurniture(fu){if(!fu)return;snapshot();fu.rot=(fu.rot+Math.PI/2)%(Math.PI*2);fu.group.rotation.y=fu.rot;furnObstacles(fu)}
@@ -808,6 +815,7 @@ const CATS=[
   {id:'door',n:'Двери',ico:'🚪',items:[{tool:'door',piece:'k_wallDoorway',leaf:'k_doorway',n:'Деревянная'},{tool:'door',piece:'k_wallDoorway',leaf:'k_doorwayFront',n:'Со стеклом'},{tool:'door',piece:'k_wallDoorway',leaf:null,n:'Арка'}]},
   {id:'win',n:'Окна',ico:'🪟',items:[{tool:'win',piece:'k_wallWindow',n:'Окно'},{tool:'win',piece:'k_wallWindowSlide',n:'Двойное'}]},
   {id:'furn',n:'Мебель',items:FURN.map(([name,n])=>({tool:'furn',name,n}))},
+  {id:'yard',n:'Двор',items:YARD.map(([name,n])=>({tool:'furn',name,n}))},
   {id:'del',n:'Снести',items:[]}];
 CATS[2].items.push({tool:'stairs',n:'Ступеньки'});
 const ICONS={room:'<path d="M4 11l8-6 8 6v9H4z" fill="#ffe7c2"/><path d="M4 11l8-6 8 6M6 10v10h12V10M10 20v-5h4v5"/>',
@@ -816,17 +824,19 @@ const ICONS={room:'<path d="M4 11l8-6 8 6v9H4z" fill="#ffe7c2"/><path d="M4 11l8
   door:'<path d="M7 3h10v18H7z" fill="#e3b27a"/><path d="M7 21V3h10v18M4 21h16M14 12h1"/>',
   win:'<path d="M5 4h14v16H5z" fill="#cfe9ff"/><path d="M5 4h14v16H5zM12 4v16M5 12h14"/>',
   furn:'<path d="M4 12h16v5H4z" fill="#b9d6a8"/><path d="M4 17v-5a2 2 0 012-2h12a2 2 0 012 2v5M3 17h18M6 17v3M18 17v3M6 10V7h12v3"/>',
+  yard:'<path d="M12 3l5 8h-3l4 6H6l4-6H7z" fill="#a8d68f"/><path d="M12 3l5 8h-3l4 6H6l4-6H7zM12 17v4M3 21h18"/>',
   del:'<path d="M6 7h12l-1 13H7z" fill="#ffd2cc"/><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'};
-const TIPS={furn:'Нажми на пол — поставишь мебель. Нажми на мебель ещё раз — повернёшь её. Ноутбук, радио и цветок можно ставить на столы.',stairs:'Нажми на край высокого фундамента — появятся ступеньки.',room:'Проведи пальцем — получится комната со стенами и полом. Тяни новую комнату вплотную к старой — она станет больше.',wall:'Проведи пальцем вдоль клеток — встанет стена.',
+const TIPS={yard:'Нажми на землю — поставишь. Нажми ещё раз — повернёшь. На костре можно готовить, в палатке — спать.',furn:'Нажми на пол — поставишь мебель. Нажми на мебель ещё раз — повернёшь её. Ноутбук, радио и цветок можно ставить на столы.',stairs:'Нажми на край высокого фундамента — появятся ступеньки.',room:'Проведи пальцем — получится комната со стенами и полом. Тяни новую комнату вплотную к старой — она станет больше.',wall:'Проведи пальцем вдоль клеток — встанет стена.',
   found:'Проведи пальцем — получится фундамент.',door:'Нажми на стену — там появится дверь.',win:'Нажми на стену — там появится окно.',del:'Нажми на стену, дверь, окно или фундамент, чтобы убрать.'};
 let curItem=null;
 const bpanel=document.getElementById('bpanel'),bcats=document.getElementById('bcats'),bitems=document.getElementById('bitems'),btip=document.getElementById('btip'),bBtn=document.getElementById('build');
-function showCat(cid){const c=CATS.find(q=>q.id===cid);bcats.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));
-  bitems.innerHTML='';btip.textContent=TIPS[cid];
+let tipT=0;function tipShow(t){btip.textContent=t||'';btip.classList.remove('gone');clearTimeout(tipT);tipT=setTimeout(()=>btip.classList.add('gone'),4500)}
+function showCat(cid){bpanel.classList.remove('mini');const c=CATS.find(q=>q.id===cid);bcats.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));
+  bitems.innerHTML='';tipShow(TIPS[cid]);
   if(!c.items.length){tool='del';curItem=null;return}
   ensureThumbs(c.items);c.items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<img alt="" src="${it.thumb||''}"><span>${it.n}</span>`;
     b.onclick=()=>pickItem(it,b);bitems.append(b);if(i===0)pickItem(it,b)})}
-function pickItem(it,b){curItem=it;tool=it.tool;if(TIPS[it.tool])btip.textContent=TIPS[it.tool];bitems.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',q===b))}
+function pickItem(it,b){curItem=it;tool=it.tool;if(TIPS[it.tool]&&it.tool!==tool)tipShow(TIPS[it.tool]);bitems.querySelectorAll('.tile').forEach(q=>q.setAttribute('aria-pressed',q===b))}
 for(const c of CATS){const b=document.createElement('button');b.type='button';b.dataset.c=c.id;b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#1d3550" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[c.id]}</svg><span>${c.n}</span>`;b.onclick=()=>showCat(c.id);bcats.append(b)}
 // ---- undo: remember the whole building state before every change
 const history=[];
@@ -843,6 +853,7 @@ function applyState(h){
   roomCells.clear();h.rooms.forEach(c=>roomCells.add(c));rebuildWalls();const p=hero.position;p.y=groundY(p.x,p.z)}
 function updUndo(){document.getElementById('bundo').disabled=!history.length}
 document.getElementById('bundo').onclick=undo;
+{const bm=document.getElementById('bmin');bm.onclick=()=>{const m=bpanel.classList.toggle('mini');bm.setAttribute('aria-pressed',m);bm.firstChild.textContent=m?'▴':'▾';bm.querySelector('span').textContent=m?'Показать':'Спрятать'}}
 document.getElementById('brot').onclick=()=>{lastRot=(lastRot+Math.PI/2)%(Math.PI*2);if(lastFurn)rotateFurniture(lastFurn)};
 addEventListener('keydown',e=>{if(buildMode&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
 function setBuild(on){buildMode=on;bBtn.setAttribute('aria-pressed',on);bpanel.classList.toggle('open',on);document.body.classList.toggle('building',on);closePie();drawCancel();
@@ -985,11 +996,28 @@ function updPeers(){const ps=room.peers().filter(p=>!p.sameTab&&p.kind==='viewer
 {const fs=document.getElementById('fs'),de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;
   if(req){const upd=()=>fs.style.display=(document.fullscreenElement||document.webkitFullscreenElement)?'none':'block';upd();addEventListener('fullscreenchange',upd);
     fs.onclick=()=>{try{const r=req.call(de);r&&r.catch&&r.catch(()=>toast('Браузер не разрешил полный экран'))}catch(e){}}}}
+// ================= day and night (one day = 10 minutes) =================
+const DAY=600;let dayT=.3,nightSaid=false;const skyBase=sky.material.color.clone(),fogDay=new THREE.Color(FOG),fogNight=new THREE.Color(0x1a2440),lampLights=[];
+const clockEl=document.getElementById('clock');
+for(let i=0;i<6;i++){const l=new THREE.PointLight(0xffc070,0,9,1.6);scene.add(l);lampLights.push(l)}
+function dayNight(dt){dayT=(dayT+dt/DAY)%1;const a=dayT*Math.PI*2-Math.PI/2,el=Math.sin(a);  // el>0 day
+  const d=THREE.MathUtils.smoothstep(el,-.15,.2),dusk=Math.max(0,1-Math.abs(el)*4)*(el>-.2?1:0);
+  sun.intensity=.15+2.25*d;sun.color.setRGB(1,.82+.15*d-.25*dusk,.7+.25*d-.3*dusk);hemi.intensity=.25+.85*d;
+  const fc=fogNight.clone().lerp(fogDay,d);scene.fog.color.copy(fc);sky.material.color.copy(skyBase).multiplyScalar(.18+.82*d).lerp(new THREE.Color(1,.55,.35),dusk*.35);
+  renderer.toneMappingExposure=.75+.3*d;
+  const night=1-d;const lamps=furniture.filter(f=>/lamp|campfire_stones|campfire_logs/.test(f.name)).sort((p,q)=>Math.hypot(p.x-cam.x,p.z-cam.z)-Math.hypot(q.x-cam.x,q.z-cam.z));
+  lampLights.forEach((l,i)=>{const f=lamps[i];if(!f){l.intensity=0;return}const fire=/campfire/.test(f.name);l.position.set(f.x,f.y+(fire?.6:1.6),f.z);l.intensity=(fire?8+Math.sin(performance.now()/90)*1.2:6)*Math.max(fire?.25:0,night)});
+  const h=Math.floor(dayT*24),m=Math.floor(dayT*1440)%60;clockEl.textContent=(d>.5?'☀️ ':'🌙 ')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  if(d<.2&&!nightSaid){nightSaid=true;toast('Наступила ночь 🌙 Можно поспать в кровати или палатке')}if(d>.8)nightSaid=false}
+function startSleep(fu){walkTo(fu.x+1.3,fu.z);const go=()=>{if(target){setTimeout(go,300);return}
+  const sh=document.getElementById('sleep');sh.style.opacity=1;setTimeout(()=>{dayT=.28;hunger=Math.max(10,hunger-15);toast('Доброе утро! ☀️');sh.style.opacity=0},1600)};setTimeout(go,400)}
+
 // ================= loop =================
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05);uWind.uTime.value+=dt;
   moveHero(dt);updateDig(dt);updateGrid();updateDoors(dt);updateBusy(dt);updateGarden(dt);mixer.update(dt);updateAnimals(dt);clods.update(dt);uWind.uHero.value.set(hero.position.x,hero.position.z);
+  dayNight(dt);
   if(cam.follow)cam.goal={x:hero.position.x,z:hero.position.z};net(dt);
   if(cam.goal){cam.x+=(cam.goal.x-cam.x)*Math.min(1,dt*5);cam.z+=(cam.goal.z-cam.z)*Math.min(1,dt*5);if(Math.hypot(cam.goal.x-cam.x,cam.goal.z-cam.z)<.05)cam.goal=null}
   gem.visible=selected;gem.position.set(hero.position.x,hero.position.y+2.2+Math.sin(uWind.uTime.value*2.5)*.07,hero.position.z);gem.rotation.y+=dt*1.6;
