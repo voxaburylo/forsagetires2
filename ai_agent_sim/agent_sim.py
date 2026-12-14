@@ -1643,7 +1643,9 @@ def _make_handler(sim):
     return Handler
 
 
-_RUNNING = {}
+import sys as _sys
+# Хранилище запущенного экземпляра переживает importlib.reload() (лежит в sys, а не в модуле)
+_RUNNING = _sys.__dict__.setdefault("_agent_sim_running", {})
 
 
 def launch(port=PORT, height=900, device="auto", save_path=SAVE_PATH, autoload=True, speed="1", show=True):
@@ -1656,15 +1658,24 @@ def launch(port=PORT, height=900, device="auto", save_path=SAVE_PATH, autoload=T
             _RUNNING["server"].server_close()
         except Exception:                                 # noqa: BLE001
             pass
-        time.sleep(0.2)
+        time.sleep(0.3)
     sim = Sim(device=device, save_path=save_path, autoload=autoload)
     sim.speed = speed
     ThreadingHTTPServer.allow_reuse_address = True
-    server = ThreadingHTTPServer(("0.0.0.0", port), _make_handler(sim))
+    server, err = None, None
+    for p in range(port, port + 20):                      # если порт занят — берём следующий
+        try:
+            server = ThreadingHTTPServer(("0.0.0.0", p), _make_handler(sim))
+            port = p
+            break
+        except OSError as e:
+            err = e
+    if server is None:
+        raise OSError(f"не удалось занять порт {PORT}..{PORT + 19}: {err}")
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=sim.run, daemon=True).start()
-    _RUNNING.update(sim=sim, server=server)
+    _RUNNING.update(sim=sim, server=server, port=port)
     if show:
         try:
             from google.colab import output   # type: ignore
